@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Càlcul · Segon parcial: simulador i generador infinit d'exercicis d'integrals i equacions diferencials, amb l'estil dels parcials reals." />
+  <title>Càlcul · Segon Parcial — Simulador i teoria</title>
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Salta al contingut</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#inici" data-view-link="inici" aria-label="Inici">
+        <span class="brand-mark">∫</span>
+        <span class="brand-text">
+          <strong>Càlcul</strong>
+          <small>Segon parcial · v2</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navegació principal">
+        <button class="nav-link" data-view="inici">Inici</button>
+        <button class="nav-link" data-view="prioritats">Prioritats</button>
+        <button class="nav-link" data-view="teoria">Teoria</button>
+        <button class="nav-link" data-view="generador">Generador</button>
+        <button class="nav-link" data-view="dossier">Exercicis guiats</button>
+        <button class="nav-link" data-view="examen">Parcial</button>
+        <button class="nav-link" data-view="anteriors">Exàmens reals</button>
+        <button class="nav-link" data-view="desats">Desats <span class="nav-count" data-saved-count>0</span></button>
+        <button class="nav-link" data-view="formulari">Formulari</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="theme-toggle" title="Canviar tema" aria-label="Canviar tema">
+          <span class="theme-icon">◐</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============================= INICI ============================= -->
+    <section class="view" id="view-inici">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="dot"></span> Càlcul · Segon parcial · Integrals i EDO</div>
+          <h1>Aprova el segon parcial de <span class="accent">Càlcul</span> fent exercicis.</h1>
+          <p class="hero-sub">Integrals, àrees, volums i equacions diferencials. Un generador infinit d'exercicis i preguntes de test amb el mateix estil que els parcials de 2018 a 2026. Cada exercici és nou, té la solució pas a pas i et corregeix la resposta al moment.</p>
+          <div class="hero-cta">
+            <button class="btn primary lg" data-go="examen">Simula un parcial</button>
+            <button class="btn ghost lg" data-go="generador" data-topic="integrals">Genera exercicis</button>
+            <button class="btn ghost lg" data-go="anteriors">Exàmens reals</button>
+          </div>
+          <div class="hero-stats">
+            <div><strong id="stat-generated">0</strong><span>exercicis generats</span></div>
+            <div><strong data-progress>0</strong><span>apartats encertats</span></div>
+            <div><strong>∞</strong><span>variants possibles</span></div>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="paper-card">
+            <div class="paper-head">
+              <span>SEGON PARCIAL · 2025/26</span>
+              <span class="paper-score">10 pts</span>
+            </div>
+            <div class="paper-line"><span class="num">T</span><div><strong>Test · 5 preguntes</strong><small>+0,8 encert · −0,2 error</small></div><span class="pts">4</span></div>
+            <div class="paper-line"><span class="num">1</span><div><strong>Problema d'integrals</strong><small>Fraccions simples · trig. · àrees</small></div><span class="pts">3</span></div>
+            <div class="paper-line"><span class="num">2</span><div><strong>Problema d'EDO</strong><small>Separables · lineals · models</small></div><span class="pts">3</span></div>
+            <div class="paper-foot">
+              <span class="tag">correcció automàtica</span><span class="tag">solucions pas a pas</span><span class="tag">2 formats</span>
+            </div>
+          </div>
+          <div class="float-chip chip-a">∫ u dv = uv − ∫ v du</div>
+          <div class="float-chip chip-b">y′ + p(x)y = q(x)</div>
+          <div class="float-chip chip-c">r² + br + c = 0</div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">El patró</div>
+          <h2>Sempre cau el mateix, amb funcions diferents</h2>
+        </div>
+        <p>Hem analitzat els parcials de 2018, 2021, 2023, 2024 (i la recuperació), 2025 i 2026. Fins al 2024 eren 3 exercicis de desenvolupament; des del 2025/26 hi ha un test de 5 preguntes i 2 problemes. El simulador fa tots dos formats.</p>
+      </div>
+
+      <div class="pattern-grid">
+        <article class="pattern-card">
+          <div class="pattern-top"><span class="tag blue">Integrals</span><span class="pattern-icon">∫</span></div>
+          <h3>Càlcul de primitives</h3>
+          <ul>
+            <li><strong>Fraccions simples</strong>: ha sortit <strong>tots</strong> els anys.</li>
+            <li>Teorema fonamental: $H'(x)$ amb límits variables.</li>
+            <li>Canvi de variable, per parts i potències de $\sin$ i $\cos$.</li>
+          </ul>
+          <button class="link-btn" data-go="generador" data-topic="integrals" data-mode="racionals">Practicar fraccions simples →</button>
+        </article>
+        <article class="pattern-card">
+          <div class="pattern-top"><span class="tag teal">Aplicacions</span><span class="pattern-icon">◔</span></div>
+          <h3>Àrees i volums</h3>
+          <ul>
+            <li>Àrea entre dues corbes (talls i qui està a dalt).</li>
+            <li>Àrea amb un paràmetre $k$ (2025/26).</li>
+            <li>Volums de revolució: discos (eix $OX$) i capes (eix vertical).</li>
+          </ul>
+          <button class="link-btn" data-go="generador" data-topic="integrals" data-mode="arees">Practicar àrees →</button>
+        </article>
+        <article class="pattern-card">
+          <div class="pattern-top"><span class="tag amber">EDO</span><span class="pattern-icon">y′</span></div>
+          <h3>Equacions diferencials</h3>
+          <ul>
+            <li>Separables i lineals de primer ordre (factor integrant).</li>
+            <li>Segon ordre amb coeficients constants, coeficients indeterminats i PVI.</li>
+            <li>Models: creixement, refredament, mida màxima, logístic.</li>
+          </ul>
+          <button class="link-btn" data-go="generador" data-topic="edos">Practicar EDO →</button>
+        </article>
+      </div>
+
+      <div class="split-feature">
+        <div class="feature-copy">
+          <div class="eyebrow">Per què funciona</div>
+          <h2>No és un llistat d'exercicis resolts. És un motor que en crea de nous.</h2>
+          <p>Les integrals es construeixen a partir de la solució (fraccions amb arrels enteres, polinomis característics amb arrels conegudes...), de manera que els números sempre surten «nets», com a l'examen. Les solucions es calculen amb aritmètica exacta.</p>
+          <div class="feature-list">
+            <div><span class="check">✓</span><div><strong>Correcció intel·ligent</strong><small>Una primitiva es comprova derivant (la constant no importa) i una solució d'EDO es comprova substituint-la a l'equació. Val qualsevol forma equivalent.</small></div></div>
+            <div><span class="check">✓</span><div><strong>Solucions pas a pas</strong><small>Descomposició, canvis de variable, factor integrant, polinomi característic, condicions inicials.</small></div></div>
+            <div><span class="check">✓</span><div><strong>Cada exercici té un codi</strong><small>Un codi com <code>INT-RACIONALS-1Z4K8QA-7FX</code> torna a generar exactament el mateix exercici, verificat. Desa'ls, comparteix-los o torna-hi més tard.</small></div></div>
+            <div><span class="check">✓</span><div><strong>Mode parcial</strong><small>Test amb puntuació +0,8/−0,2 i problemes, amb temporitzador i nota automàtica.</small></div></div>
+          </div>
+        </div>
+        <div class="code-card" aria-hidden="true">
+          <div class="code-head"><span class="dot red"></span><span class="dot amber"></span><span class="dot green"></span><span>comprova.js</span></div>
+          <pre><code><span class="c-com">// la teva resposta: F(x)</span>
+<span class="c-key">const</span> ok = <span class="c-fn">deriva</span>(F) ≈ f
+  <span class="c-key">en</span> <span class="c-num">6</span> punts;
+
+<span class="c-com">// EDO: substitució</span>
+<span class="c-key">const</span> r = y″ − <span class="c-num">4</span>y′ + <span class="c-num">13</span>y − g(x);
+<span class="c-com">// r ≈ 0 ✓  i 2 constants independents ✓</span></code></pre>
+        </div>
+      </div>
+
+      <div class="section-head compact">
+        <div>
+          <div class="eyebrow">Comença ara</div>
+          <h2>Tria el que vols repassar</h2>
+        </div>
+      </div>
+      <div class="quick-grid">
+        <button class="quick-card" data-go="teoria" data-theory="racionals"><span class="quick-icon">∫</span><strong>Fraccions simples</strong><small>La recepta que surt cada any</small></button>
+        <button class="quick-card" data-go="teoria" data-theory="arees"><span class="quick-icon">◔</span><strong>Àrees i volums</strong><small>Talls, discos i capes</small></button>
+        <button class="quick-card" data-go="teoria" data-theory="edo1"><span class="quick-icon">y′</span><strong>EDO de primer ordre</strong><small>Separables i factor integrant</small></button>
+        <button class="quick-card" data-go="teoria" data-theory="edo2"><span class="quick-icon">y″</span><strong>Segon ordre</strong><small>Polinomi característic i ressonància</small></button>
+      </div>
+    </section>
+
+    <!-- ============================= PRIORITATS ============================= -->
+    <section class="view" id="view-prioritats" hidden>
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Què estudiar primer</div>
+          <h1>El 100% imprescindible</h1>
+          <p>No tot val el mateix. Això és el que t'ha de sortir bé segur, ordenat per la freqüència real amb què apareix als segons parcials que tenim (2018, 2021, 2023, 2024, recuperació 2024, 2025 i 2026).</p>
+        </div>
+        <button class="btn primary" data-go="examen">Simula un parcial</button>
+      </div>
+
+      <div class="readiness-box" id="readiness-box">
+        <div class="readiness-head">
+          <strong>Nivell de preparació</strong>
+          <span class="muted">Marca el que ja domines i et fem el pla</span>
+        </div>
+        <div class="readiness-bar"><div class="readiness-fill" id="readiness-fill"></div></div>
+        <div class="readiness-nums"><span id="readiness-pct">0%</span> <span class="muted" id="readiness-detail"></span></div>
+        <div class="readiness-plan" id="readiness-plan"></div>
+      </div>
+
+      <div class="section-head compact"><div><div class="eyebrow">Evidència</div><h2>Què ha sortit cada any</h2></div></div>
+      <div class="table-scroll"><table class="year-table">
+        <thead><tr><th>Curs</th><th>Format</th><th>TFC</th><th>Fraccions simples</th><th>Altres integrals</th><th>Àrea / volum</th><th>EDO 1r ordre</th><th>2n ordre</th><th>Model</th></tr></thead>
+        <tbody>
+          <tr><td>2025/26</td><td>test + 2 problemes</td><td>$\sqrt{\int_0^{x^2}}$ (test)</td><td>$x(x^2+1)$</td><td>$\sin^3x\cos^4x$</td><td>àrea amb $k$; $x^3-4x$ vs $x$ (test)</td><td>$y'=(y-1)(y+1)$, canvi $\frac1v$</td><td>ansatz ressonància, problema invers (test)</td><td>logístic vs saturació</td></tr>
+          <tr><td>2024/25</td><td>3 exercicis</td><td>—</td><td>$(x-1)(x+1)^2$</td><td>—</td><td>volum $xe^x$ eix $OX$</td><td>separable trig.; lineal $\frac{1}{x+100}$</td><td>$e^{2x}$, arrels reals</td><td>—</td></tr>
+          <tr><td>Recu 2024</td><td>global</td><td>—</td><td>$(x-1)(x^2+1)$</td><td>—</td><td>—</td><td>$y'+y=x^3$</td><td>—</td><td>partícula $x'=kx$</td></tr>
+          <tr><td>2023/24</td><td>3 exercicis</td><td>$\int_0^{x^3}e^{2t^2}$</td><td>$(x-3)(x^2+4)$</td><td>canvi $\frac{\sqrt{1+\ln x}}{x}$</td><td>àrea $(\sin x\cos x)^3$; volum eix vertical</td><td>$y'+\frac yx=e^{-2x^2}$</td><td>$2\pm3i$, $4e^x$</td><td>mida màxima</td></tr>
+          <tr><td>2022/23</td><td>2 exercicis</td><td>$\int_{-x}^{e^x}\frac{\sin t}{t}$</td><td>$(x-1)(x^2+2x+2)$</td><td>—</td><td>àrea entre exponencials</td><td>$y'-\cos(2x)y=\cos 2x$</td><td>$2\pm3i$, PVI</td><td>població</td></tr>
+          <tr><td>2020/21</td><td>test</td><td>$\int_{x^3}^b\sin t^2$</td><td>—</td><td>per parts $x\sin x$</td><td>—</td><td>separable PVI</td><td>—</td><td>—</td></tr>
+          <tr><td>2017/18</td><td>test + 4 problemes</td><td>$\int_1^x e^{t^2}$</td><td>$(x-4)(x+3)^2$</td><td>$\frac{\sqrt{\ln x}}{x}$, $\sin^{19}\cos^{21}$</td><td>—</td><td>$y'+\frac yx=e^{-x^2}$, $y'=\frac xy$</td><td>$2\pm3i$, $4e^x$</td><td>—</td></tr>
+        </tbody>
+      </table></div>
+      <div class="tip wide predict-box">
+        <strong>📈 Què és més probable que surti, segons el que s'ha repetit:</strong>
+        <ul>
+          <li><strong>Fraccions simples</strong>: 6/6 parcials amb problemes. Gairebé sempre amb un factor quadràtic irreductible ($\arctan$) o una arrel doble.</li>
+          <li><strong>EDO lineal de primer ordre</strong>: 6/6. El factor integrant $x$ (per a $\frac yx$) ha sortit tres vegades.</li>
+          <li><strong>Segon ordre amb coeficients constants</strong>: 5/6. El polinomi $r^2-4r+13$ ha sortit <em>tres</em> vegades!</li>
+          <li><strong>Teorema fonamental</strong>: 5/6, sovint com a primer apartat o al test.</li>
+          <li><strong>Àrea entre corbes</strong>: 3 dels 4 últims. Volum: 2 dels 3 últims.</li>
+          <li>Amb el format nou, el test pregunta coses ràpides: TFC, àrea, forma de la proposta $y_p$, model exponencial, EDO a partir de solucions.</li>
+        </ul>
+      </div>
+
+      <div class="tier-head tier-s"><span class="tag red">Nivell S</span><h2>Surt cada any</h2><span class="tier-freq">5–6/6</span></div>
+      <div class="tier-grid tier-s">
+        <div class="mini-card" data-skill="racionals"><strong>Integrals racionals (fraccions simples)</strong><p>Factoritzar, plantejar A, B, Cx + D, trobar constants i integrar amb ln i arctan.</p></div>
+        <div class="mini-card" data-skill="lineal"><strong>EDO lineal de primer ordre</strong><p>Factor integrant $\mu = e^{\int p}$, $(\mu y)' = \mu q$. Amb condició inicial.</p></div>
+        <div class="mini-card" data-skill="segon"><strong>Segon ordre: homogènia + particular</strong><p>Polinomi característic (3 casos) i coeficients indeterminats.</p></div>
+        <div class="mini-card" data-skill="tfc"><strong>Teorema fonamental (Leibniz)</strong><p>$f(v)v' - f(u)u'$. No cal calcular la integral.</p></div>
+        <div class="mini-card" data-skill="arees"><strong>Àrea entre corbes</strong><p>Talls, qui està a dalt, separar intervals.</p></div>
+      </div>
+
+      <div class="tier-head tier-a"><span class="tag amber">Nivell A</span><h2>Molt freqüent</h2><span class="tier-freq">3–4/6</span></div>
+      <div class="tier-grid tier-a">
+        <div class="mini-card" data-skill="separables"><strong>Variables separables</strong><p>Amb ln, arrels i fraccions simples a la banda de la y (2025/26).</p></div>
+        <div class="mini-card" data-skill="models"><strong>Models aplicats</strong><p>Creixement, refredament, mida màxima, logístic. Plantejar i usar les dades.</p></div>
+        <div class="mini-card" data-skill="trig"><strong>Potències de sin i cos</strong><p>Senar: separar un factor. Parell: angle doble.</p></div>
+        <div class="mini-card" data-skill="canvi"><strong>Canvi de variable</strong><p>$u = \ln x$, $u = x^2$, ... i canvi de límits a la definida.</p></div>
+        <div class="mini-card" data-skill="pvi"><strong>Condicions inicials en 2n ordre</strong><p>Imposar-les a la solució general, no a la homogènia.</p></div>
+        <div class="mini-card" data-skill="ressonancia"><strong>Ressonància</strong><p>Multiplicar per $x$ quan el terme dret ja és solució de l'homogènia.</p></div>
+      </div>
+
+      <div class="tier-head tier-b"><span class="tag blue">Nivell B</span><h2>Pot sortir: val la pena repassar-ho</h2><span class="tier-freq">1–2/6</span></div>
+      <div class="tier-grid tier-b">
+        <div class="mini-card" data-skill="volums"><strong>Volums de revolució</strong><p>Discos $\pi\int f^2$ i capes $2\pi\int xf$. 2024 i 2025.</p></div>
+        <div class="mini-card" data-skill="parts"><strong>Integració per parts</strong><p>Apareix dins d'altres exercicis (volums, àrees, $\mu q$).</p></div>
+        <div class="mini-card" data-skill="parametre"><strong>Àrees amb paràmetre</strong><p>Trobar $k$ perquè dues àrees coincideixin (2025/26).</p></div>
+        <div class="mini-card" data-skill="canvivar"><strong>Canvis de variable en EDO</strong><p>Demostrar que un canvi transforma l'equació (2025/26).</p></div>
+        <div class="mini-card" data-skill="test"><strong>Estratègia del test</strong><p>Quan arriscar i quan deixar en blanc (+0,8 / −0,2).</p></div>
+      </div>
+
+      <div class="section-head compact"><div><div class="eyebrow">Memoritza</div><h2>Les 10 coses que has de recordar sense pensar</h2></div></div>
+      <ol class="checklist">
+        <li>$\frac{d}{dx}\int_{u(x)}^{v(x)} f(t)\,dt = f(v)\,v' - f(u)\,u'$.</li>
+        <li>$\int\frac{dx}{x^2+a^2} = \frac1a\arctan\frac xa$ i $\int\frac{2x}{x^2+a^2}dx = \ln(x^2+a^2)$.</li>
+        <li>Arrel doble $(x-a)^2$ → $\frac{A}{x-a} + \frac{B}{(x-a)^2}$; quadràtic irreductible → $\frac{Bx+C}{x^2+px+q}$.</li>
+        <li>$\int u\,dv = uv - \int v\,du$; $u$ = el que es simplifica derivant.</li>
+        <li>$\sin^2 x = \frac{1-\cos 2x}{2}$, $\cos^2 x = \frac{1+\cos 2x}{2}$.</li>
+        <li>Àrea $= \int|f-g|$; volum discos $\pi\int f^2$; capes $2\pi\int x f$.</li>
+        <li>Lineal: $\mu = e^{\int p}$; $y = \frac1\mu\left(\int\mu q + C\right)$.</li>
+        <li>$r_1 \ne r_2$: $C_1e^{r_1x}+C_2e^{r_2x}$; doble: $(C_1+C_2x)e^{rx}$; $\alpha\pm\beta i$: $e^{\alpha x}(C_1\cos\beta x+C_2\sin\beta x)$.</li>
+        <li>$y_p$ per a $ke^{mx}$: $A = \frac{k}{p(m)}$; si $p(m)=0$, multiplica per $x$.</li>
+        <li>$P' = kP \Rightarrow P = P_0e^{kt}$; $T' = -k(T-T_a) \Rightarrow T = T_a + (T_0-T_a)e^{-kt}$.</li>
+      </ol>
+
+      <div class="section-head compact"><div><div class="eyebrow">Calendari</div><h2>Pla d'estudi (adapta'l als dies que tinguis)</h2></div></div>
+      <div class="timeline">
+        <div><span class="time">Dia 1</span><div><strong>Integrals.</strong> Llegeix <a href="#teoria/racionals" data-view-link="teoria" data-theory="racionals">Teoria → Fraccions simples</a> i fes 5 exercicis al <a href="#generador/integrals" data-view-link="generador" data-topic="integrals" data-mode="racionals">Generador → Fraccions simples</a>. Després TFC i canvi de variable.</div></div>
+        <div><span class="time">Dia 2</span><div><strong>Àrees i volums.</strong> <a href="#teoria/arees" data-view-link="teoria" data-theory="arees">Teoria</a> i el <a href="#generador/integrals" data-view-link="generador" data-topic="integrals" data-mode="arees">Generador → Àrees</a>. Fes els guiats del <a href="#dossier/integrals" data-view-link="dossier" data-topic="integrals">seminari 4</a>.</div></div>
+        <div><span class="time">Dia 3</span><div><strong>EDO de primer ordre.</strong> Separables, lineals i models al <a href="#generador/edos" data-view-link="generador" data-topic="edos">Generador → EDO</a>, i els guiats de la <a href="#dossier/edos" data-view-link="dossier" data-topic="edos">setmana 12</a>.</div></div>
+        <div><span class="time">Dia 4</span><div><strong>Segon ordre.</strong> Els tres casos, coeficients indeterminats amb ressonància i PVI.</div></div>
+        <div><span class="time">Dia 5</span><div><strong>Exàmens reals</strong> de 2024, 2025 i 2026 a <a href="#anteriors" data-view-link="anteriors">Exàmens reals</a>, cronometrant-te, i tests al <a href="#generador/test" data-view-link="generador" data-topic="test">Generador → Test</a>.</div></div>
+        <div><span class="time">Dia 6</span><div><strong>Dos parcials complets</strong> al <a href="#examen" data-view-link="examen">simulador</a>. Repassa només el que has fallat.</div></div>
+      </div>
+      <div class="tip wide"><strong>Última cosa:</strong> comprova cada primitiva derivant-la i cada solució d'EDO substituint-la. Són 30 segons que salven punts. Mira també l'<a href="#teoria/estrategia" data-view-link="teoria" data-theory="estrategia">estratègia d'examen</a>.</div>
+    </section>
+
+    <!-- ============================= TEORIA ============================= -->
+    <section class="view" id="view-teoria" hidden>
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Teoria completa</div>
+          <h1>Tot el que necessites, explicat per fer-lo servir</h1>
+          <p>Receptes, exemples resolts dels parcials reals i errors típics. Els exercicis per practicar són al Generador.</p>
+        </div>
+        <button class="btn primary" data-go="generador" data-topic="integrals">Anar al generador</button>
+      </div>
+      <div class="theory-layout">
+        <aside class="theory-sidebar" aria-label="Temes de teoria">
+          <button class="theory-tab active" data-theory="tfc"><span>01</span> Teorema fonamental</button>
+          <button class="theory-tab" data-theory="primitives"><span>02</span> Mètodes d'integració</button>
+          <button class="theory-tab" data-theory="racionals"><span>03</span> Fraccions simples</button>
+          <button class="theory-tab" data-theory="arees"><span>04</span> Àrees i volums</button>
+          <button class="theory-tab" data-theory="edo1"><span>05</span> EDO de primer ordre</button>
+          <button class="theory-tab" data-theory="edo2"><span>06</span> EDO de segon ordre</button>
+          <button class="theory-tab" data-theory="models"><span>07</span> Models</button>
+          <button class="theory-tab" data-theory="estrategia"><span>08</span> Estratègia d'examen</button>
+        </aside>
+        <article class="theory-article" id="theory-article"></article>
+      </div>
+    </section>
+
+    <!-- ============================= GENERADOR ============================= -->
+    <section class="view" id="view-generador" hidden>
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Generador automàtic</div>
+          <h1>Un exercici nou cada vegada</h1>
+          <p>Tria un bloc i un tipus, resol cada apartat i escriu la resposta: et diem si és correcta. Les primitives es comproven derivant i les solucions d'EDO substituint-les, així que val qualsevol forma equivalent.</p>
+        </div>
+        <div class="page-head-actions">
+          <span class="progress-pill">Encerts: <strong data-progress>0</strong> apartats · <strong data-progress="pct">—</strong></span>
+          <button class="btn ghost" id="btn-new-exercise">↻ Nou exercici</button>
+        </div>
+      </div>
+
+      <div class="generator-tabs" role="tablist">
+        <button class="gen-tab active" data-topic="integrals" role="tab">Integrals</button>
+        <button class="gen-tab" data-topic="edos" role="tab">Equacions diferencials</button>
+        <button class="gen-tab" data-topic="test" role="tab">Test (tipus 2025/26)</button>
+      </div>
+
+      <div class="gen-toolbar" id="gen-toolbar">
+        <div class="mode-group" id="gen-modes"></div>
+        <form class="seed-load" autocomplete="off">
+          <label class="toolbar-label" for="seed-input-gen">Carrega un codi:</label>
+          <input id="seed-input-gen" class="pinput seed-input" type="text" spellcheck="false" placeholder="p. ex. INT-RACIONALS-1Z4K8QA-7FX">
+          <button type="submit" class="btn small ghost">Carrega</button>
+        </form>
+      </div>
+
+      <div class="gen-panel" id="generator-exercise">
+        <div class="exercise-head">
+          <div><span class="exercise-badge" id="exercise-badge">Integrals</span><span class="exercise-title-text" id="exercise-title"></span></div>
+          <div class="exercise-tools">
+            <button class="btn small ghost" id="btn-toggle-solution">Mostra tota la solució</button>
+            <button class="btn small primary" id="btn-another">Un altre</button>
+          </div>
+        </div>
+        <div class="seed-bar" id="seed-bar-exercise" hidden></div>
+        <div class="exercise-body no-plot">
+          <div class="exercise-statement" id="exercise-statement"></div>
+          <div class="exercise-solution" id="exercise-solution" hidden></div>
+        </div>
+      </div>
+
+      <div class="gen-panel" id="generator-quiz" hidden>
+        <div class="exercise-head">
+          <div><span class="exercise-badge amber">Test</span><span class="exercise-title-text">5 preguntes · +0,8 / −0,2</span></div>
+          <div class="exercise-tools">
+            <button class="btn small ghost" id="btn-reveal-quiz">Mostra solucions</button>
+            <button class="btn small primary" id="btn-new-quiz">Nou test</button>
+          </div>
+        </div>
+        <div class="seed-bar" id="seed-bar-quiz" hidden></div>
+        <div class="quiz-list" id="quiz-list"></div>
+      </div>
+
+      <div class="tip wide">
+        <strong>Com escriure les respostes:</strong> <code>ln|x-1|</code>, <code>e^(2x)</code> o <code>exp(2x)</code>, <code>sqrt(x)</code>, <code>arctan(x/2)</code>, <code>sin(x)^3</code>, <code>pi</code>. La constant d'integració és opcional. A les EDO, escriu les constants com <code>C1</code>, <code>C2</code> (o <code>C</code>). La multiplicació implícita funciona: <code>2x e^x</code>.
+      </div>
+    </section>
+
+    <!-- ============================= EXERCICIS GUIATS ============================= -->
+    <section class="view" id="view-dossier" hidden>
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Exercicis guiats</div>
+          <h1>Els exercicis dels seminaris, resolts</h1>
+          <p>Seminari 4 (integrals), seminari 5 i problemes de la setmana 12 (EDO), més els casos clau de segon ordre. Amb camps de resposta i la solució completa.</p>
+        </div>
+        <button class="btn primary" data-go="prioritats">Veure prioritats</button>
+      </div>
+      <div class="gen-toolbar">
+        <div class="mode-group" id="dossier-topics">
+          <span class="toolbar-label">Bloc:</span>
+          <button type="button" class="mode-chip active" data-dossier="integrals">Integrals (seminari 4)</button>
+          <button type="button" class="mode-chip" data-dossier="edos">EDO (seminari 5 i setmana 12)</button>
+        </div>
+      </div>
+      <div class="exam-paper" id="dossier-paper"></div>
+    </section>
+
+    <!-- ============================= EXAMEN ============================= -->
+    <section class="view" id="view-examen" hidden>
+      <div class="page-head exam-page-head">
+        <div>
+          <div class="eyebrow">Simulador de parcial</div>
+          <h1>Parcial complet, cronometrat</h1>
+          <p>Tria el format, resol-lo en paper i escriu els resultats finals. Quan acabis, prem «Entrega i corregeix» per veure la nota (test: +0,8 / −0,2).</p>
+        </div>
+        <div class="exam-controls">
+          <div class="timer" id="exam-timer" title="Temporitzador">
+            <span class="timer-label">Temps</span>
+            <span class="timer-value" id="timer-value">120:00</span>
+            <button class="icon-btn" id="timer-toggle" aria-label="Iniciar temporitzador">▶</button>
+            <button class="icon-btn" id="timer-reset" aria-label="Reiniciar temporitzador">↺</button>
+          </div>
+          <button class="btn ghost" id="btn-new-exam">↻ Nou parcial</button>
+          <button class="btn ghost" id="btn-print-exam">Imprimeix</button>
+          <button class="btn ghost" id="btn-show-exam-solutions">Mostra solucions</button>
+          <button class="btn primary" id="btn-deliver-exam">Entrega i corregeix</button>
+        </div>
+      </div>
+      <div class="gen-toolbar">
+        <div class="mode-group" id="exam-format"></div>
+        <form class="seed-load" autocomplete="off">
+          <label class="toolbar-label" for="seed-input-exam">Carrega un codi:</label>
+          <input id="seed-input-exam" class="pinput seed-input" type="text" spellcheck="false" placeholder="p. ex. PARCIAL-2026-…">
+          <button type="submit" class="btn small ghost">Carrega</button>
+        </form>
+      </div>
+      <div class="seed-bar seed-bar-exam" id="seed-bar-exam" hidden></div>
+      <p class="muted exam-note">La durada real del parcial la diu el professorat; els 120 minuts són orientatius.</p>
+      <div class="exam-grade" id="exam-grade" hidden></div>
+      <div class="exam-paper" id="exam-paper"></div>
+      <div class="exam-solutions" id="exam-solutions" hidden></div>
+    </section>
+
+    <!-- ============================= EXÀMENS REALS ============================= -->
+    <section class="view" id="view-anteriors" hidden>
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Arxiu</div>
+          <h1>Segons parcials reals</h1>
+          <p>Els enunciats originals (només la part del segon parcial), amb camps de resposta i la solució de cada apartat.</p>
+        </div>
+        <button class="btn primary" data-go="examen">Fes un simulacre</button>
+      </div>
+      <div class="gen-toolbar">
+        <div class="mode-group" id="past-years">
+          <span class="toolbar-label">Curs:</span>
+        </div>
+      </div>
+      <div class="exam-paper" id="past-paper"></div>
+    </section>
+
+    <!-- ============================= DESATS ============================= -->
+    <section class="view" id="view-desats" hidden>
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Els teus exercicis</div>
+          <h1>Exercicis desats</h1>
+          <p>Cada exercici, test i parcial té un <strong>codi</strong> (bloc, tipus, llavor i 3 caràcters de control). El mateix codi sempre torna a generar exactament el mateix exercici, i els caràcters de control comproven que és així: si no coincideix, t'avisem. Els exercicis nous continuen sent aleatoris: cada vegada que en demanes un, es tria una llavor nova a l'atzar.</p>
+        </div>
+        <div class="page-head-actions">
+          <span class="progress-pill">Desats: <strong data-saved-count>0</strong></span>
+        </div>
+      </div>
+      <div class="gen-toolbar saved-toolbar">
+        <form class="seed-load" autocomplete="off">
+          <label class="toolbar-label" for="seed-input-saved">Carrega un codi:</label>
+          <input id="seed-input-saved" class="pinput seed-input" type="text" spellcheck="false" placeholder="Enganxa un codi: INT-…, EDO-…, TEST-… o PARCIAL-…">
+          <button type="submit" class="btn small ghost">Carrega</button>
+        </form>
+        <div class="saved-io">
+          <button type="button" class="btn small ghost" id="btn-export-saved">⬇ Exporta còpia de seguretat</button>
+          <button type="button" class="btn small ghost" id="btn-import-saved">⬆ Importa</button>
+          <input type="file" id="import-saved-file" accept="application/json,.json" hidden>
+        </div>
+      </div>
+      <div class="tip wide">Els desats es guarden en aquest navegador. Si canvies d'ordinador o esborres les dades del navegador, es perden: fes una <strong>còpia de seguretat</strong> (fitxer JSON) de tant en tant. També pots apuntar-te només els codis: amb el codi n'hi ha prou per recuperar l'exercici.</div>
+      <div class="saved-list" id="saved-list"></div>
+      <div class="saved-preview" id="saved-preview" hidden></div>
+    </section>
+
+    <!-- ============================= FORMULARI ============================= -->
+    <section class="view" id="view-formulari" hidden>
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Formulari</div>
+          <h1>Les fórmules, en una pàgina</h1>
+          <p>Consulta ràpida d'integrals i equacions diferencials. Es pot imprimir.</p>
+        </div>
+        <button class="btn primary" data-go="generador" data-topic="integrals">Practicar</button>
+      </div>
+      <div class="formulari-layout">
+        <section class="formula-section">
+          <div class="formula-section-head"><span class="formula-num">01</span><h2>Primitives immediates</h2></div>
+          <div class="formula-grid">
+            <div class="formula"><span class="formula-title">Potència</span>$\int x^n dx = \frac{x^{n+1}}{n+1} + C$</div>
+            <div class="formula"><span class="formula-title">Logaritme</span>$\int \frac{f'}{f}dx = \ln|f| + C$</div>
+            <div class="formula"><span class="formula-title">Exponencial</span>$\int e^{ax}dx = \frac{e^{ax}}{a} + C$</div>
+            <div class="formula"><span class="formula-title">Sinus</span>$\int \sin ax\,dx = -\frac{\cos ax}{a} + C$</div>
+            <div class="formula"><span class="formula-title">Cosinus</span>$\int \cos ax\,dx = \frac{\sin ax}{a} + C$</div>
+            <div class="formula"><span class="formula-title">Arctangent</span>$\int \frac{dx}{x^2+a^2} = \frac1a\arctan\frac xa + C$</div>
+            <div class="formula"><span class="formula-title">Arcsinus</span>$\int \frac{dx}{\sqrt{a^2-x^2}} = \arcsin\frac xa + C$</div>
+            <div class="formula"><span class="formula-title">Arrel</span>$\int \frac{f'}{\sqrt f}dx = 2\sqrt f + C$</div>
+          </div>
+        </section>
+        <section class="formula-section">
+          <div class="formula-section-head"><span class="formula-num">02</span><h2>Tècniques d'integració</h2></div>
+          <div class="formula-grid">
+            <div class="formula"><span class="formula-title">TFC (Leibniz)</span>$\frac{d}{dx}\int_{u(x)}^{v(x)} f = f(v)v' - f(u)u'$</div>
+            <div class="formula"><span class="formula-title">Barrow</span>$\int_a^b f = F(b) - F(a)$</div>
+            <div class="formula"><span class="formula-title">Per parts</span>$\int u\,dv = uv - \int v\,du$</div>
+            <div class="formula"><span class="formula-title">Canvi</span>$\int f(g(x))g'(x)dx = \int f(u)du$</div>
+            <div class="formula"><span class="formula-title">Angle doble</span>$\sin^2x = \frac{1-\cos2x}{2}$, $\cos^2x = \frac{1+\cos2x}{2}$</div>
+            <div class="formula"><span class="formula-title">Potència senar</span>$\sin^{2k+1}x$: $t = \cos x$; $\cos^{2k+1}x$: $t = \sin x$</div>
+            <div class="formula"><span class="formula-title">Fraccions</span>$\frac{A}{x-a}$, $\frac{B}{(x-a)^2}$, $\frac{Cx+D}{x^2+px+q}$</div>
+            <div class="formula"><span class="formula-title">Quadràtic</span>$\int\frac{Bx+C}{x^2+k^2} = \frac B2\ln(x^2+k^2) + \frac Ck\arctan\frac xk$</div>
+          </div>
+        </section>
+        <section class="formula-section">
+          <div class="formula-section-head"><span class="formula-num">03</span><h2>Àrees i volums</h2></div>
+          <div class="formula-grid">
+            <div class="formula"><span class="formula-title">Àrea</span>$A = \int_a^b |f(x) - g(x)|\,dx$</div>
+            <div class="formula"><span class="formula-title">Discos (OX)</span>$V = \pi\int_a^b f(x)^2dx$</div>
+            <div class="formula"><span class="formula-title">Volanderes (OX)</span>$V = \pi\int_a^b (f^2 - g^2)\,dx$</div>
+            <div class="formula"><span class="formula-title">Capes (eix vertical)</span>$V = 2\pi\int_a^b x f(x)\,dx$</div>
+          </div>
+        </section>
+        <section class="formula-section">
+          <div class="formula-section-head"><span class="formula-num">04</span><h2>EDO de primer ordre</h2></div>
+          <div class="formula-grid">
+            <div class="formula"><span class="formula-title">Separable</span>$y' = g(x)h(y) \Rightarrow \int\frac{dy}{h(y)} = \int g(x)dx$</div>
+            <div class="formula"><span class="formula-title">Lineal</span>$y' + p(x)y = q(x)$</div>
+            <div class="formula"><span class="formula-title">Factor integrant</span>$\mu = e^{\int p(x)dx}$, $(\mu y)' = \mu q$</div>
+            <div class="formula"><span class="formula-title">Solució</span>$y = \frac{1}{\mu}\left(\int \mu q\,dx + C\right)$</div>
+            <div class="formula"><span class="formula-title">Exponencial</span>$P' = kP \Rightarrow P = P_0e^{kt}$</div>
+            <div class="formula"><span class="formula-title">Newton</span>$T = T_a + (T_0 - T_a)e^{-kt}$</div>
+            <div class="formula"><span class="formula-title">Mida màxima</span>$y' = k(M - y) \Rightarrow y = M - Ae^{-kt}$</div>
+            <div class="formula"><span class="formula-title">Logístic</span>$P = \frac{K}{1 + Ae^{-rt}}$</div>
+          </div>
+        </section>
+        <section class="formula-section">
+          <div class="formula-section-head"><span class="formula-num">05</span><h2>Segon ordre: $y'' + by' + cy = g(x)$</h2></div>
+          <div class="formula-grid">
+            <div class="formula"><span class="formula-title">Característic</span>$r^2 + br + c = 0$</div>
+            <div class="formula"><span class="formula-title">Reals $r_1 \ne r_2$</span>$C_1e^{r_1x} + C_2e^{r_2x}$</div>
+            <div class="formula"><span class="formula-title">Doble $r$</span>$(C_1 + C_2x)e^{rx}$</div>
+            <div class="formula"><span class="formula-title">$\alpha \pm \beta i$</span>$e^{\alpha x}(C_1\cos\beta x + C_2\sin\beta x)$</div>
+            <div class="formula"><span class="formula-title">$g = ke^{mx}$</span>$y_p = Ae^{mx}$, $A = \frac{k}{p(m)}$</div>
+            <div class="formula"><span class="formula-title">$g$ polinomi</span>$y_p$ = polinomi complet del mateix grau</div>
+            <div class="formula"><span class="formula-title">$g = \cos\omega x$</span>$y_p = A\cos\omega x + B\sin\omega x$</div>
+            <div class="formula"><span class="formula-title">Ressonància</span>proposta ja és solució ⇒ $\times x$ (doble: $\times x^2$)</div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <footer class="site-footer">
+    <div>
+      <strong>Càlcul · Segon parcial</strong>
+      <span>Simulador i generador d'exercicis. Fet per practicar, no per copiar.</span>
+    </div>
+    <div class="footer-links">
+      <button data-view="prioritats">Prioritats</button>
+      <button data-view="teoria">Teoria</button>
+      <button data-view="generador">Generador</button>
+      <button data-view="dossier">Exercicis guiats</button>
+      <button data-view="examen">Parcial</button>
+      <button data-view="anteriors">Exàmens reals</button>
+      <button data-view="desats">Desats</button>
+      <button data-view="formulari">Formulari</button>
+    </div>
+  </footer>
+
+  <script src="assets/vendor/katex/katex.min.js"></script>
+  <script src="assets/vendor/katex/auto-render.min.js"></script>
+  <script src="assets/js/core/fraction.js"></script>
+  <script src="assets/js/core/format.js"></script>
+  <script src="assets/js/core/expr.js"></script>
+  <script src="assets/js/generators/random.js"></script>
+  <script src="assets/js/generators/calc-common.js"></script>
+  <script src="assets/js/generators/integrals.js"></script>
+  <script src="assets/js/generators/odes.js"></script>
+  <script src="assets/js/generators/mcq.js"></script>
+  <script src="assets/js/generators/exam.js"></script>
+  <script src="assets/js/data/past-exams.js"></script>
+  <script src="assets/js/data/dossier.js"></script>
+  <script src="assets/js/ui/theory-content.js"></script>
+  <script src="assets/js/ui/practice.js"></script>
+  <script src="assets/js/ui/mcq-ui.js"></script>
+  <script src="assets/js/ui/seeds.js"></script>
+  <script src="assets/js/ui/app.js"></script>
+  <script src="assets/js/ui/math-render.js"></script>
+</body>
+</html>
