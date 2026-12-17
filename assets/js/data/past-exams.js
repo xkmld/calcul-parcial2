@@ -14,11 +14,11 @@
   const mcq = (q, options, answer, sol) => ({ q, options, answer, sol });
   const EXAMS = [];
 
-  /* ======================= 2025/26 ======================= */
+  /* ======================= 2025/26 (versió 1) ======================= */
   const p26a = I.rational(rng(), { factors: [{ kind: 'lin', a: 0, k: 1 }, { kind: 'quad', p: 0, q: 1 }], N: [2, 5, 3] });
   p26a[0].q = R`Trobeu constants $A, B, C$ que compleixin $\frac{3x^{2} + 5x + 2}{x(x^{2} + 1)} = \frac{A}{x} + \frac{Bx + C}{x^{2} + 1}$.`;
   EXAMS.push({
-    id: '2026', course: '2025/26', date: 'Segon parcial · format nou: test + problemes',
+    id: '2026', course: '2025/26 · v1', date: 'Segon parcial · versió 1 · format nou: test + problemes',
     note: 'Des d\'aquest curs el parcial té un <strong>test de 5 preguntes</strong> (4 punts: +0,8 si l\'encertes, −0,2 si falles) i <strong>dos problemes de 3 punts</strong>.',
     mcq: [
       mcq(R`Sigui $k < 0$. Considerem l'equació diferencial $P'(t) = kP(t)$ amb la condició inicial $P(0) = A$. Determineu el temps $t$ en el qual la solució pren el valor $P(t) = \frac{A}{4}$.`,
@@ -44,6 +44,53 @@
           R`<p>$y = 2 + v^{-1} \Rightarrow y' = -\frac{v'}{v^{2}}$. Substituint: $-\frac{v'}{v^{2}} = \left(1 + \frac1v\right)\frac1v = \frac{v + 1}{v^{2}}$, i multiplicant per $-v^{2}$: $v' = -v - 1$.</p>`, { self: true, selfNote: 'és una demostració' }),
         Object.assign(O.separable(rng(), { kind: 'diffy', a: 1, b: -1, y0: 2 })[0], { q: R`Trobeu la solució de l'EDO $y' = (y - 1)(y + 1)$ amb $y(0) = 2$.` })
       ].concat(O.model(rng(), { kind: 'logistic', K: 100, I0: 10 })), 3, 'Problema 2 · Equacions diferencials')
+    ]
+  });
+
+  /* ======================= 2025/26 (versió 2) =======================
+     Mateix test que la versió 1; problemes amb altres dades. */
+  const N = global.NouEx;
+  const p26v2a = N.rationalX(rng(), { q: 4, kx: 1, N: [3, -1, 2] });
+  p26v2a[0].q = R`Trobeu constants $A, B, C$ que compleixin $\frac{2x^{2} - x + 3}{x(x^{2} + 4)} = \frac{A}{x} + \frac{Bx + C}{x^{2} + 4}$.`;
+  p26v2a[1].q = R`Calculeu $\displaystyle\int \frac{2x^{2} - x + 3}{x(x^{2} + 4)}\,dx$. <span class="muted">(A l'enunciat original el denominador d'aquest apartat posa $x^{2}(x^{2} + 4)$: és una errada, la integral que es demana és la de la descomposició anterior.)</span>`;
+  EXAMS.push({
+    id: '2026v2', course: '2025/26 · v2', date: 'Segon parcial · versió 2 (mateix test que la versió 1)',
+    note: 'El test és idèntic al de la versió 1 (mira-hi les preguntes). Els problemes canvien les dades: atenció a l\'apartat 2(a)(ii), on la condició inicial és un <strong>equilibri</strong> i la solució és constant.',
+    exercises: [
+      ex(p26v2a.concat([I.sinCos(rng(), { mn: [4, 3], definite: false }), N.areaParam2(rng(), { a: 2, c: 2 })]), 3, 'Problema 1 · Integrals'),
+      ex(N.canviV(rng(), { b: 3, d: 5, sameEq: true, y0: 3 }).concat(N.logRate(rng(), { ctx: 'rumor', K: 500, I0: 20, r: 0.3 })), 3, 'Problema 2 · Equacions diferencials')
+    ]
+  });
+
+  /* ======================= Recuperació 03/02/2026 (part del 2n parcial) ======================= */
+  const recP1d = (fTeX, quotTeX, lo, alpha, G, Gt, lead) => piece(
+    R`Considerem $f(x) = ${fTeX}$ i $F(t) = \displaystyle\int_{${lo}}^{t} f(x)\,dx$. Per a quins valors de $\alpha$ el límit $\displaystyle\lim_{t\to\infty}\frac{F(t)}{t^{\alpha}}$ és finit? Escriu el valor mínim de $\alpha$.`,
+    'Creixement d\'una integral',
+    [fld.num('$\\alpha_{\\min} =$', String(alpha))],
+    R`<p>Fem la divisió: $f(x) = ${quotTeX}$. Una primitiva és $G(x) = ${G}$, i $F(t) = G(t) - G(${lo})$:</p>` +
+      $$(R`F(t) = ${Gt}`) +
+      R`<p>El terme dominant quan $t \to \infty$ és $${lead}$ (els logaritmes i les potències més baixes són menyspreables). Per tant $\frac{F(t)}{t^{\alpha}}$ té límit finit si i només si $\alpha \ge ${alpha}$ (val $-\frac12$ si $\alpha = ${alpha}$ i $0$ si $\alpha > ${alpha}$; si $\alpha < ${alpha}$ tendeix a $-\infty$).</p>`);
+  EXAMS.push({
+    id: 'rec2026', course: 'Recu 2025/26', date: 'Recuperació 03/02/2026 · només la part del 2n parcial (versions A i B)',
+    note: 'La recuperació tenia 5 preguntes de test (les dues primeres, de continuïtat i Taylor, són del 1r parcial i no surten aquí) i 2 problemes. El problema 1 és d\'estudi de funcions (1r parcial) excepte l\'apartat (d). A les solucions oficials, la lineal es resol per <strong>variació de constants</strong>.',
+    mcq: [
+      mcq(R`Quants zeros té la funció $F(x) = \int_0^{x^{2}} \ln(1 + t^{4})\,dt$?`,
+        ['$1$', '$2$', '$3$', '$0$', 'Cap opció és correcta.'], 0,
+        R`<p>$F(0) = 0$. Pel TFC, $F'(x) = 2x\ln(1 + x^{8})$, que és negativa per a $x < 0$ i positiva per a $x > 0$: $F$ decreix fins a $0$ i després creix, així que $F(x) > 0$ si $x \ne 0$. Només hi ha <strong>un</strong> zero.</p>`),
+      mcq(R`Sigui $F(x)$ una primitiva de $\dfrac{x + 2}{(x - 1)(x + 3)^{2}}$. El límit $\displaystyle\lim_{x\to+\infty} F(x)$:`,
+        ['és finit', 'és $\\infty$', 'és $-\\infty$', 'no existeix', 'Cap opció és correcta.'], 0,
+        R`<p>$f = \frac{A}{x - 1} + \frac{B}{x + 3} + \frac{C}{(x + 3)^{2}}$ i $F = A\ln|x - 1| + B\ln|x + 3| - \frac{C}{x + 3} + K$. El coeficient de $x^{2}$ a $A(x + 3)^{2} + B(x - 1)(x + 3) + C(x - 1) = x + 2$ dona $A + B = 0$, així que $F = A\ln\left|\frac{x - 1}{x + 3}\right| - \frac{C}{x + 3} + K \to K$: <strong>és finit</strong>.</p>`),
+      mcq(R`Sigui $N > 1$ i $y(t)$ la solució de l'equació diferencial $y' = y\,(N - y)$, $y(0) = 1$. Si $t_0$ és el punt on $y'$ assoleix el seu màxim, quant val $y(t_0)$?`,
+        ['$\\frac{N}{2}$', '$N$', '$2N$', '$\\sqrt{N}$', 'Cap opció és correcta.'], 0,
+        R`<p>Derivant l'EDO: $y'' = y'(N - y) - y'y = y'(N - 2y)$. Al màxim de $y'$, $y''(t_0) = 0$ amb $y'(t_0) > 0$, per tant $y(t_0) = \frac{N}{2}$.</p>`)
+    ],
+    exercises: [
+      ex([recP1d(R`\frac{x^{3} + 2x^{2} + 3x + 2}{x^{2} + 1}`, R`x + 2 + \frac{2x}{x^{2} + 1}`, 't^{2}', 4,
+        R`\frac{x^{2}}{2} + 2x + \ln(x^{2} + 1)`, R`\frac{t^{2}}{2} + 2t + \ln(t^{2} + 1) - \frac{t^{4}}{2} - 2t^{2} - \ln(t^{4} + 1)`, R`-\frac{t^{4}}{2}`)], 'part de 3', 'Problema 1 (d) · versió A'),
+      ex([recP1d(R`\frac{x^{3} - x^{2} + 3x - 1}{x^{2} + 1}`, R`x - 1 + \frac{2x}{x^{2} + 1}`, 't^{3}', 6,
+        R`\frac{x^{2}}{2} - x + \ln(x^{2} + 1)`, R`\frac{t^{2}}{2} - t + \ln(t^{2} + 1) - \frac{t^{6}}{2} + t^{3} - \ln(t^{6} + 1)`, R`-\frac{t^{6}}{2}`)], 'part de 3', 'Problema 1 (d) · versió B'),
+      (() => { const d = N.doubleRoot(rng(), { k: 2, v0: -1 }); const c = N.intCond(rng(), { exp: 0, m: 2, A: 1, k: 2, c: 1 }); return ex([d.piece, c.general, c.cond], 3, 'Problema 2 · versió A'); })(),
+      (() => { const d = N.doubleRoot(rng(), { k: 3, v0: -2 }); const c = N.intCond(rng(), { exp: 0, m: 2, A: 1, k: 3, c: 1 }); return ex([d.piece, c.general, c.cond], 3, 'Problema 2 · versió B'); })()
     ]
   });
 

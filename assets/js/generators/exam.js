@@ -12,7 +12,9 @@
 
   const FORMATS = {
     '2026': { label: 'Format 2025/26 (test + 2 problemes)', minutes: 120 },
-    '2024': { label: 'Format juny 2024 (3 exercicis)', minutes: 120 }
+    '2024': { label: 'Format juny 2024 (3 exercicis)', minutes: 120 },
+    // v2: només afegit, no altera els codis dels formats anteriors
+    'REC': { label: 'Novetats 2025/26 (v2 i recuperació)', minutes: 120 }
   };
 
   function head(subtitle) {
@@ -39,7 +41,14 @@
     format = FORMATS[format] ? format : '2026';
     const blocks = [];
     let mcq = [];
-    if (format === '2026') {
+    if (format === 'REC') {
+      mcq = global.NouEx.quizSet(5, rng, { mixOld: true });
+      const p1 = global.NouEx.intProblem(rng);
+      const p2 = global.NouEx.edoProblem(rng);
+      p1.title = 'Problema 1 · Integrals'; p2.title = 'Problema 2 · Equacions diferencials';
+      blocks.push({ key: 'p1', name: 'Problema 1 (integrals)', pts: 3, ex: p1 });
+      blocks.push({ key: 'p2', name: 'Problema 2 (EDO)', pts: 3, ex: p2 });
+    } else if (format === '2026') {
       mcq = global.MCQ.generateSet(5, rng);
       const p1 = global.IntEx.examProblem(rng).pieces;
       const p2 = global.OdeEx.examProblem(rng).pieces;
@@ -70,12 +79,13 @@
         <div class="mcq-slot"></div>
       </section>` : '';
 
-    const statementHTML = head(format === '2026' ? 'Test (4 p) + 2 problemes (3 p + 3 p)' : '3 exercicis · (3+3+4 punts) cadascun') +
+    const testLike = format !== '2024';
+    const statementHTML = head(testLike ? 'Test (4 p) + 2 problemes (3 p + 3 p)' : '3 exercicis · (3+3+4 punts) cadascun') +
       (format === '2024' ? '<p class="exam-note">FEU EXERCICIS DIFERENTS EN FULLS DIFERENTS I POSEU EL NOM I EL NIU EN TOTS ELS FULLS.</p>' : '') +
       mcqHTML +
       blocks.map((b, i) => `
         <section class="exam-exercise">
-          <h2>${format === '2026' ? 'Problema ' + (i + 1) : (i + 1) + '.'} <span class="pts">(${format === '2026' ? b.pts + ' punts' : '3+3+4 punts'})</span></h2>
+          <h2>${testLike ? 'Problema ' + (i + 1) : (i + 1) + '.'} <span class="pts">(${testLike ? b.pts + ' punts' : '3+3+4 punts'})</span></h2>
           ${b.ex.statementHTML}
           <div class="practice-slot" data-slot="${b.key}"></div>
         </section>`).join('') +

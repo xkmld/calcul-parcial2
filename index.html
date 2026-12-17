@@ -29,6 +29,7 @@
         <button class="nav-link" data-view="dossier">Exercicis guiats</button>
         <button class="nav-link" data-view="examen">Parcial</button>
         <button class="nav-link" data-view="anteriors">Exàmens reals</button>
+        <button class="nav-link" data-view="desats">Desats <span class="nav-count" data-saved-count>0</span></button>
         <button class="nav-link" data-view="formulari">Formulari</button>
       </nav>
 
@@ -128,6 +129,7 @@
           <div class="feature-list">
             <div><span class="check">✓</span><div><strong>Correcció intel·ligent</strong><small>Una primitiva es comprova derivant (la constant no importa) i una solució d'EDO es comprova substituint-la a l'equació. Val qualsevol forma equivalent.</small></div></div>
             <div><span class="check">✓</span><div><strong>Solucions pas a pas</strong><small>Descomposició, canvis de variable, factor integrant, polinomi característic, condicions inicials.</small></div></div>
+            <div><span class="check">✓</span><div><strong>Cada exercici té un codi</strong><small>Un codi com <code>INT-RACIONALS-1Z4K8QA-7FX</code> torna a generar exactament el mateix exercici, verificat. Desa'ls, comparteix-los o torna-hi més tard.</small></div></div>
             <div><span class="check">✓</span><div><strong>Mode parcial</strong><small>Test amb puntuació +0,8/−0,2 i problemes, amb temporitzador i nota automàtica.</small></div></div>
           </div>
         </div>
@@ -163,7 +165,7 @@
         <div>
           <div class="eyebrow">Què estudiar primer</div>
           <h1>El 100% imprescindible</h1>
-          <p>No tot val el mateix. Això és el que t'ha de sortir bé segur, ordenat per la freqüència real amb què apareix als segons parcials que tenim (2018, 2021, 2023, 2024, recuperació 2024, 2025 i 2026).</p>
+          <p>No tot val el mateix. Això és el que t'ha de sortir bé segur, ordenat per la freqüència real amb què apareix als segons parcials que tenim (2018, 2021, 2023, 2024, recuperació 2024, 2025, les dues versions de 2026 i la recuperació de 2026).</p>
         </div>
         <button class="btn primary" data-go="examen">Simula un parcial</button>
       </div>
@@ -182,6 +184,8 @@
       <div class="table-scroll"><table class="year-table">
         <thead><tr><th>Curs</th><th>Format</th><th>TFC</th><th>Fraccions simples</th><th>Altres integrals</th><th>Àrea / volum</th><th>EDO 1r ordre</th><th>2n ordre</th><th>Model</th></tr></thead>
         <tbody>
+          <tr><td>Recu 2025/26</td><td>test + 2 problemes (part del 2n)</td><td>zeros de $\int_0^{x^2}\ln(1+t^4)$ (test); $\int_{t^2}^{t}f$, creixement $t^\alpha$</td><td>$\lim F$ de $\frac{x+2}{(x-1)(x+3)^2}$ (test)</td><td>—</td><td>—</td><td>$2xh'-h=3x^2$ (variació de constants) + condició integral</td><td>arrel doble $y''+4y'+4y$, PVI</td><td>$y'=y(N-y)$: màxim de $y'$ (test)</td></tr>
+          <tr><td>2025/26 v2</td><td>test + 2 problemes</td><td>(mateix test que v1)</td><td>$x(x^2+4)$</td><td>$\sin^4x\cos^3x$</td><td>àrea amb $k$: $\frac{2kx}{4+x^2}$ vs $2xe^{-2x^2}$</td><td>$y'=(y+2)(y-3)$, $y(0)=3$ <strong>equilibri</strong>; canvi $\frac1v$</td><td>—</td><td>rumor: logístic vs saturació</td></tr>
           <tr><td>2025/26</td><td>test + 2 problemes</td><td>$\sqrt{\int_0^{x^2}}$ (test)</td><td>$x(x^2+1)$</td><td>$\sin^3x\cos^4x$</td><td>àrea amb $k$; $x^3-4x$ vs $x$ (test)</td><td>$y'=(y-1)(y+1)$, canvi $\frac1v$</td><td>ansatz ressonància, problema invers (test)</td><td>logístic vs saturació</td></tr>
           <tr><td>2024/25</td><td>3 exercicis</td><td>—</td><td>$(x-1)(x+1)^2$</td><td>—</td><td>volum $xe^x$ eix $OX$</td><td>separable trig.; lineal $\frac{1}{x+100}$</td><td>$e^{2x}$, arrels reals</td><td>—</td></tr>
           <tr><td>Recu 2024</td><td>global</td><td>—</td><td>$(x-1)(x^2+1)$</td><td>—</td><td>—</td><td>$y'+y=x^3$</td><td>—</td><td>partícula $x'=kx$</td></tr>
@@ -200,6 +204,7 @@
           <li><strong>Teorema fonamental</strong>: 5/6, sovint com a primer apartat o al test.</li>
           <li><strong>Àrea entre corbes</strong>: 3 dels 4 últims. Volum: 2 dels 3 últims.</li>
           <li>Amb el format nou, el test pregunta coses ràpides: TFC, àrea, forma de la proposta $y_p$, model exponencial, EDO a partir de solucions.</li>
+          <li><strong>Novetats dels oficials 2025/26</strong> (v2 i recuperació): comptar zeros d'una $F$ definida per una integral, límit a l'infinit d'una primitiva racional, solucions d'equilibri, variació de constants amb una condició integral, i el màxim de $y'$ al logístic ($y = \frac N2$). Les tens al generador, al mode <em>★ Novetats 2025/26</em>.</li>
         </ul>
       </div>
 
@@ -228,6 +233,9 @@
         <div class="mini-card" data-skill="parts"><strong>Integració per parts</strong><p>Apareix dins d'altres exercicis (volums, àrees, $\mu q$).</p></div>
         <div class="mini-card" data-skill="parametre"><strong>Àrees amb paràmetre</strong><p>Trobar $k$ perquè dues àrees coincideixin (2025/26).</p></div>
         <div class="mini-card" data-skill="canvivar"><strong>Canvis de variable en EDO</strong><p>Demostrar que un canvi transforma l'equació (2025/26).</p></div>
+        <div class="mini-card" data-skill="equilibri"><strong>Solucions d'equilibri</strong><p>Si $y_0$ anul·la el terme dret, $y \equiv y_0$ (2025/26 v2).</p></div>
+        <div class="mini-card" data-skill="variacio"><strong>Variació de constants + condició integral</strong><p>$h = h_h + h_p$, i la $K$ surt d'una integral (recuperació 2025/26).</p></div>
+        <div class="mini-card" data-skill="zeros"><strong>Zeros i creixement amb el TFC</strong><p>Signe de $F'$ i $F(0)$; terme dominant de $\int_{t^2}^{t}$ (recuperació 2025/26).</p></div>
         <div class="mini-card" data-skill="test"><strong>Estratègia del test</strong><p>Quan arriscar i quan deixar en blanc (+0,8 / −0,2).</p></div>
       </div>
 
@@ -304,6 +312,11 @@
 
       <div class="gen-toolbar" id="gen-toolbar">
         <div class="mode-group" id="gen-modes"></div>
+        <form class="seed-load" autocomplete="off">
+          <label class="toolbar-label" for="seed-input-gen">Carrega un codi:</label>
+          <input id="seed-input-gen" class="pinput seed-input" type="text" spellcheck="false" placeholder="p. ex. INT-RACIONALS-1Z4K8QA-7FX">
+          <button type="submit" class="btn small ghost">Carrega</button>
+        </form>
       </div>
 
       <div class="gen-panel" id="generator-exercise">
@@ -314,6 +327,7 @@
             <button class="btn small primary" id="btn-another">Un altre</button>
           </div>
         </div>
+        <div class="seed-bar" id="seed-bar-exercise" hidden></div>
         <div class="exercise-body no-plot">
           <div class="exercise-statement" id="exercise-statement"></div>
           <div class="exercise-solution" id="exercise-solution" hidden></div>
@@ -328,6 +342,7 @@
             <button class="btn small primary" id="btn-new-quiz">Nou test</button>
           </div>
         </div>
+        <div class="seed-bar" id="seed-bar-quiz" hidden></div>
         <div class="quiz-list" id="quiz-list"></div>
       </div>
 
@@ -379,7 +394,13 @@
       </div>
       <div class="gen-toolbar">
         <div class="mode-group" id="exam-format"></div>
+        <form class="seed-load" autocomplete="off">
+          <label class="toolbar-label" for="seed-input-exam">Carrega un codi:</label>
+          <input id="seed-input-exam" class="pinput seed-input" type="text" spellcheck="false" placeholder="p. ex. PARCIAL-2026-…">
+          <button type="submit" class="btn small ghost">Carrega</button>
+        </form>
       </div>
+      <div class="seed-bar seed-bar-exam" id="seed-bar-exam" hidden></div>
       <p class="muted exam-note">La durada real del parcial la diu el professorat; els 120 minuts són orientatius.</p>
       <div class="exam-grade" id="exam-grade" hidden></div>
       <div class="exam-paper" id="exam-paper"></div>
@@ -402,6 +423,35 @@
         </div>
       </div>
       <div class="exam-paper" id="past-paper"></div>
+    </section>
+
+    <!-- ============================= DESATS ============================= -->
+    <section class="view" id="view-desats" hidden>
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Els teus exercicis</div>
+          <h1>Exercicis desats</h1>
+          <p>Cada exercici, test i parcial té un <strong>codi</strong> (bloc, tipus, llavor i 3 caràcters de control). El mateix codi sempre torna a generar exactament el mateix exercici, i els caràcters de control comproven que és així: si no coincideix, t'avisem. Els exercicis nous continuen sent aleatoris: cada vegada que en demanes un, es tria una llavor nova a l'atzar.</p>
+        </div>
+        <div class="page-head-actions">
+          <span class="progress-pill">Desats: <strong data-saved-count>0</strong></span>
+        </div>
+      </div>
+      <div class="gen-toolbar saved-toolbar">
+        <form class="seed-load" autocomplete="off">
+          <label class="toolbar-label" for="seed-input-saved">Carrega un codi:</label>
+          <input id="seed-input-saved" class="pinput seed-input" type="text" spellcheck="false" placeholder="Enganxa un codi: INT-…, EDO-…, TEST-… o PARCIAL-…">
+          <button type="submit" class="btn small ghost">Carrega</button>
+        </form>
+        <div class="saved-io">
+          <button type="button" class="btn small ghost" id="btn-export-saved">⬇ Exporta còpia de seguretat</button>
+          <button type="button" class="btn small ghost" id="btn-import-saved">⬆ Importa</button>
+          <input type="file" id="import-saved-file" accept="application/json,.json" hidden>
+        </div>
+      </div>
+      <div class="tip wide">Els desats es guarden en aquest navegador. Si canvies d'ordinador o esborres les dades del navegador, es perden: fes una <strong>còpia de seguretat</strong> (fitxer JSON) de tant en tant. També pots apuntar-te només els codis: amb el codi n'hi ha prou per recuperar l'exercici.</div>
+      <div class="saved-list" id="saved-list"></div>
+      <div class="saved-preview" id="saved-preview" hidden></div>
     </section>
 
     <!-- ============================= FORMULARI ============================= -->
@@ -480,6 +530,8 @@
     </section>
   </main>
 
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
   <footer class="site-footer">
     <div>
       <strong>Càlcul · Segon parcial</strong>
@@ -492,6 +544,7 @@
       <button data-view="dossier">Exercicis guiats</button>
       <button data-view="examen">Parcial</button>
       <button data-view="anteriors">Exàmens reals</button>
+      <button data-view="desats">Desats</button>
       <button data-view="formulari">Formulari</button>
     </div>
   </footer>
@@ -506,12 +559,14 @@
   <script src="assets/js/generators/integrals.js"></script>
   <script src="assets/js/generators/odes.js"></script>
   <script src="assets/js/generators/mcq.js"></script>
+  <script src="assets/js/generators/novetats.js"></script>
   <script src="assets/js/generators/exam.js"></script>
   <script src="assets/js/data/past-exams.js"></script>
   <script src="assets/js/data/dossier.js"></script>
   <script src="assets/js/ui/theory-content.js"></script>
   <script src="assets/js/ui/practice.js"></script>
   <script src="assets/js/ui/mcq-ui.js"></script>
+  <script src="assets/js/ui/seeds.js"></script>
   <script src="assets/js/ui/app.js"></script>
   <script src="assets/js/ui/math-render.js"></script>
 </body>

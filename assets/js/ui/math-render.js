@@ -17,9 +17,45 @@
   let scheduled = false;
   let observer = null;
 
+  /* Retocs només de presentació (no canvien el contingut generat, i per
+     tant tampoc l'empremta dels codis): \frac{X}{1} → X, \frac{1\pi}{…},
+     i el factor buit (1 - \cos^{2}x)^{0}. */
+  function topLevelSum(a) {
+    let depth = 0;
+    for (let i = 0; i < a.length; i++) {
+      const ch = a[i];
+      if (ch === '{' || ch === '(') depth++;
+      else if (ch === '}' || ch === ')') depth--;
+      else if (depth === 0 && i > 0 && (ch === '+' || ch === '-')) return true;
+    }
+    return false;
+  }
+  function tidyTeX(s) {
+    if (s.indexOf('\\frac') === -1 && s.indexOf(')^{0}') === -1) return s;
+    let out = s.replace(/\(1 - \\(?:cos|sin)\^\{2\}x\)\^\{0\}/g, '')
+      .replace(/\\frac\{1\\pi\}/g, '\\frac{\\pi}');
+    const re = /\\frac\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}\{1\}/g;
+    out = out.replace(re, (m, a, off, str) => {
+      const prev = str.slice(Math.max(0, off - 1), off);
+      const needParens = topLevelSum(a) && /[A-Za-z0-9})\]]/.test(prev);
+      return needParens ? '(' + a + ')' : a;
+    });
+    return out;
+  }
+  function tidyTree(el) {
+    if (!el || !global.document.createTreeWalker) return;
+    const w = global.document.createTreeWalker(el, 4 /* SHOW_TEXT */);
+    const nodes = [];
+    while (w.nextNode()) nodes.push(w.currentNode);
+    nodes.forEach(n => {
+      const v = n.nodeValue;
+      if (v && v.indexOf('$') !== -1) { const t = tidyTeX(v); if (t !== v) n.nodeValue = t; }
+    });
+  }
+
   function renderNow(el) {
     if (!global.renderMathInElement || !el) return;
-    try { global.renderMathInElement(el, OPTS); } catch (e) { if (global.console) console.error(e); }
+    try { tidyTree(el); global.renderMathInElement(el, OPTS); } catch (e) { if (global.console) console.error(e); }
   }
 
   function flush() {
@@ -49,5 +85,5 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
-  global.MathRender = { render: renderNow };
+  global.MathRender = { render: renderNow, tidyTeX };
 })(typeof window !== 'undefined' ? window : globalThis);

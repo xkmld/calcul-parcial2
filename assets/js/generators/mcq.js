@@ -244,5 +244,5 @@
     return rng.shuffle(chosen.slice(0, n)).map(k => Object.assign(T[k](rng), { key: k }));
   }
 
-  global.MCQ = { generateSet, T, NONE, TOPIC_OF };
+  global.MCQ = { generateSet, T, NONE, TOPIC_OF, build, m$ };
 })(typeof window !== 'undefined' ? window : globalThis);

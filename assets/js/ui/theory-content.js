@@ -34,7 +34,16 @@
           <li>$\int_a^b f = -\int_b^a f$; $\int_a^a f = 0$; $\int_a^b f = \int_a^c f + \int_c^b f$.</li>
           <li>Funció senar a $[-a, a]$: $\int_{-a}^{a} f = 0$. Parella: $\int_{-a}^{a} f = 2\int_0^a f$.</li>
           <li>Punt crític de $F(x) = \int_c^{v(x)} f$: on $f(v(x))\,v'(x) = 0$ (seminari 4).</li>
-        </ul>`
+        </ul>
+        <h3>5. Novetat 2025/26: comptar zeros i estudiar el creixement</h3>
+        <p>A la recuperació de 2025/26 va sortir: <em>«Quants zeros té $F(x) = \int_0^{x^{2}}\ln(1 + t^{4})\,dt$?»</em> No es pot integrar, però no cal:</p>
+        <ol>
+          <li>$F(0) = \int_0^0 = 0$: $x = 0$ és un zero.</li>
+          <li>$F'(x) = \ln(1 + x^{8})\cdot 2x$ té el signe de $x$: $F$ decreix a $(-\infty, 0)$ i creix a $(0, \infty)$.</li>
+          <li>Per tant $F(x) > F(0) = 0$ si $x \neq 0$: <strong>un sol zero</strong>.</li>
+        </ol>
+        <div class="tip">Truc: si l'integrand és positiu, $\int_a^b > 0$ quan $b > a$ i $< 0$ quan $b < a$. Amb $\int_1^{x^{2}}$ (integrand positiu) els zeros són on $x^{2} = 1$: dos zeros.</div>
+        <p>També a la recuperació: $F(t) = \int_{t^{2}}^{t} f(x)\,dx$ amb $f(x) = \frac{x^{3} + 2x^{2} + 3x + 2}{x^{2} + 1}$. Divideix ($f = x + 2 + \frac{2x}{x^{2} + 1}$), integra i queda't amb el terme dominant: $F(t) \approx -\frac{t^{4}}{2}$, així que $\frac{F(t)}{t^{\alpha}}$ té límit finit si i només si $\alpha \ge 4$.</p>`
     },
     primitives: {
       title: 'Mètodes d\'integració',
@@ -105,7 +114,11 @@
           <li>Oblidar el valor absolut a $\ln|x - a|$.</li>
           <li>Posar $\frac{A}{x^{2} + 4}$ en lloc de $\frac{Ax + B}{x^{2} + 4}$.</li>
           <li>Per a $(x - a)^{2}$ posar només $\frac{B}{(x - a)^{2}}$ (cal també $\frac{A}{x - a}$).</li>
-        </ul>`
+        </ul>
+        <h3>Novetat 2025/26: límit a l'infinit d'una primitiva</h3>
+        <p>Recuperació 2025/26: <em>«Sigui $F$ una primitiva de $\frac{x + 2}{(x - 1)(x + 3)^{2}}$. El límit $\lim_{x\to\infty}F(x)$...»</em></p>
+        <p>$F = A\ln|x - 1| + B\ln|x + 3| - \frac{C}{x + 3} + K$. El terme $\frac{C}{x + 3} \to 0$ i els logaritmes es compensen si $A + B = 0$. I $A + B$ és el coeficient de $x^{2}$ del numerador quan multipliques: aquí $0$. Llavors $F \approx A\ln\frac{x - 1}{x + 3} + K \to K$: <strong>és finit</strong>.</p>
+        <div class="tip">Regla ràpida: si $\text{grau}(D) - \text{grau}(N) \ge 2$, el límit és finit. Si la diferència és 1, $F \approx c\ln x \to \pm\infty$ segons el signe del coeficient principal.</div>`
     },
     arees: {
       title: 'Àrees i volums',
@@ -164,7 +177,19 @@
           <li>$y' = (x + y)^{2}$: $z = x + y$ dona $z' = 1 + z^{2}$ (separable).</li>
           <li>$x^{2} + y^{2} = 2xyy'$: $u = y^{2}$ dona una lineal.</li>
           <li>2025/26: $\frac1v = y - 2$ transforma $y' = (y - 1)(y - 2)$ en $v' = -v - 1$. Per «provar» un canvi: aïlla $y$, deriva ($y' = -\frac{v'}{v^{2}}$) i substitueix.</li>
-        </ul>`
+        </ul>
+        <h3>4. Variació de constants (el mètode de les solucions oficials)</h3>
+        <p>A les solucions oficials de 2025/26 les lineals es resolen així. Dona el mateix que el factor integrant:</p>
+        <ol>
+          <li><strong>Homogènia</strong> ($q = 0$): és separable, $y_h = K e^{-\int p}$.</li>
+          <li><strong>Variació de constants</strong>: proves $y = K(x)\,e^{-\int p}$. En substituir, els termes amb $K(x)$ es cancel·len i queda $K'(x)e^{-\int p} = q(x)$.</li>
+          <li>Integres $K'(x)$ i escrius $y = y_h + y_p$.</li>
+        </ol>
+        <div class="example"><strong>Recuperació 2025/26.</strong> $2xh' - h = 3x^{2}$. Homogènia: $\frac{h'}{h} = \frac{1}{2x} \Rightarrow h_h = K\sqrt{x}$. Variació: $2xK'\sqrt{x} = 3x^{2} \Rightarrow K' = \frac32\sqrt{x} \Rightarrow K = x^{3/2}$, així que $h = x^{2} + K\sqrt{x}$.
+          <br>Després es tria la $K$ que compleix $\int_0^1 \big(h(x) - (1 + x)e^{-2x}\big)dx = 0$: $\frac13 + \frac23K = \frac34 - \frac{5}{4e^{2}}$, és a dir $K = \frac58 - \frac{15}{8e^{2}}$.</div>
+        <h3>5. Solucions d'equilibri (compte amb la condició inicial!)</h3>
+        <p>Si $y' = g(y)$ i $g(y_0) = 0$, la funció constant $y \equiv y_0$ és solució. Si la condició inicial és just $y(0) = y_0$, la solució és <strong>constant</strong>.</p>
+        <div class="example"><strong>2025/26, versió 2.</strong> $y' = (y + 2)(y - 3)$ amb $y(0) = 3$: la solució és $y(x) = 3$. Si separes variables, estàs dividint per $y - 3 = 0$, i per això la fórmula general «no la troba».</div>`
     },
     edo2: {
       title: 'EDO lineals de segon ordre',
@@ -195,7 +220,9 @@
         <h3>3. Condicions inicials</h3>
         <p>Primer la solució <strong>general</strong> ($y_h + y_p$), després deriva-la i imposa $y(0)$ i $y'(0)$ (sistema 2×2 en $C_1, C_2$). No imposis les condicions a $y_h$ sola!</p>
         <h3>4. Problema invers</h3>
-        <p>«L'equació té per solucions $e^{x}$ i $xe^{x}$»: arrel doble $1$, $(r - 1)^{2} = r^{2} - 2r + 1$, és a dir, $y'' - 2y' + y = 0$.</p>`
+        <p>«L'equació té per solucions $e^{x}$ i $xe^{x}$»: arrel doble $1$, $(r - 1)^{2} = r^{2} - 2r + 1$, és a dir, $y'' - 2y' + y = 0$.</p>
+        <h3>5. Arrel doble amb condicions inicials (recuperació 2025/26)</h3>
+        <div class="example">$y'' + 4y' + 4y = 0$, $y(0) = 1$, $y'(0) = -1$: arrel doble $-2$, $y = (C_1 + C_2x)e^{-2x}$. $C_1 = 1$; $y'(0) = -2C_1 + C_2 = -1 \Rightarrow C_2 = 1$. Per tant $y = (1 + x)e^{-2x}$, que després es fa servir a l'apartat següent.</div>`
     },
     models: {
       title: 'Models amb equacions diferencials',
@@ -214,7 +241,12 @@
         <div class="example"><strong>Juny 2024.</strong> Mida màxima 10 mm, $y(1) = 5$, $y(2) = 7$: $10 - y = Ae^{-kt}$. Dividint les dues dades: $e^{-k} = \frac35$. Llavors $10 - y(3) = 3\cdot\frac35 = \frac95$, $y(3) = 8{,}2$ mm. <em>No cal calcular $k$ ni $A$ per separat!</em></div>
         <div class="example"><strong>Recuperació 2024.</strong> $x' = kx$, $x(0) = 100$, $x'(0) = -10$: $k = -\frac{1}{10}$, $x(t) = 100e^{-t/10}$.</div>
         <div class="tip"><strong>Truc de les dades equiespaiades:</strong> si tens $y(1)$ i $y(2)$, el quocient dona $e^{-k}$ directament, i $y(3)$ surt multiplicant una altra vegada.</div>
-        <div class="tip">Temps de semidesintegració $T$: $k = \frac{\ln 2}{T}$. Temps per arribar a $\frac{1}{n}$: $t = T\log_2 n$.</div>`
+        <div class="tip">Temps de semidesintegració $T$: $k = \frac{\ln 2}{T}$. Temps per arribar a $\frac{1}{n}$: $t = T\log_2 n$.</div>
+        <h3>Novetats 2025/26</h3>
+        <ul>
+          <li><strong>Logístic amb taxa:</strong> $R' = 0{,}3\,R\left(1 - \frac{R}{500}\right)$ dona $R = \frac{500}{1 + Ae^{-0{,}3t}}$. <strong>Saturació lineal:</strong> $R' = 150 - 0{,}3R$ dona $R = 500 + Ce^{-0{,}3t}$. Totes dues tendeixen a $500$, així que el límit del quocient és $1$.</li>
+          <li><strong>Màxim de la velocitat al logístic:</strong> per a $y' = y(N - y)$, $y'$ és màxima quan $y = \frac N2$. Derivant, $y'' = y'(N - 2y) = 0$; o bé: $y(N - y)$ és una paràbola amb el màxim a $\frac N2$.</li>
+        </ul>`
     },
     estrategia: {
       title: 'Estratègia d\'examen',

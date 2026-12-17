@@ -1,12 +1,14 @@
 /* ============================================================
-   Càlcul · Parcial 2 — Controlador de la interfície
+   Càlcul · Parcial 2 (v2) — Controlador de la interfície
+   v2: cada exercici, test i parcial té un codi amb llavor (Seeds)
+   que el reprodueix exactament, i es pot desar.
    ============================================================ */
 (function (global) {
   'use strict';
 
   const $ = (id) => document.getElementById(id);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
-  const VIEWS = ['inici', 'prioritats', 'teoria', 'generador', 'dossier', 'examen', 'anteriors', 'formulari'];
+  const VIEWS = ['inici', 'prioritats', 'teoria', 'generador', 'dossier', 'examen', 'anteriors', 'desats', 'formulari'];
   const TOPICS = ['integrals', 'edos', 'test'];
   const DOSSIER_TOPICS = ['integrals', 'edos'];
   const VIEW_TITLES = {
@@ -17,13 +19,14 @@
     dossier: 'Exercicis guiats · Càlcul',
     examen: 'Simulador de parcial · Càlcul',
     anteriors: 'Exàmens reals · Càlcul',
+    desats: 'Exercicis desats · Càlcul',
     formulari: 'Formulari · Càlcul'
   };
   const BADGES = { integrals: 'Integrals', edos: 'EDO' };
   const MODES = {
-    integrals: [['mix', 'Problema tipus parcial'], ['tfc', 'Teorema fonamental'], ['racionals', 'Fraccions simples'], ['parts', 'Per parts'], ['canvi', 'Canvi de variable i trig.'], ['arees', 'Àrees'], ['volums', 'Volums']],
-    edos: [['mix', 'Problema tipus parcial'], ['separables', 'Separables'], ['lineals', 'Lineals 1r ordre'], ['segon', '2n ordre'], ['models', 'Models aplicats']],
-    test: [['all', 'Tot'], ['int', 'Integrals'], ['edo', 'EDO']]
+    integrals: [['mix', 'Problema tipus parcial'], ['tfc', 'Teorema fonamental'], ['racionals', 'Fraccions simples'], ['parts', 'Per parts'], ['canvi', 'Canvi de variable i trig.'], ['arees', 'Àrees'], ['volums', 'Volums'], ['nous', '★ Novetats 2025/26']],
+    edos: [['mix', 'Problema tipus parcial'], ['separables', 'Separables'], ['lineals', 'Lineals 1r ordre'], ['segon', '2n ordre'], ['models', 'Models aplicats'], ['nous', '★ Novetats 2025/26']],
+    test: [['all', 'Tot'], ['int', 'Integrals'], ['edo', 'EDO'], ['nou', '★ Novetats 2025/26']]
   };
   const STAT_KEY = 'calcul-parcial2-generated';
   const THEME_KEY = 'calcul-parcial-theme';
@@ -52,6 +55,7 @@
   };
 
   let generatedCount = 0;
+  const Seeds = global.Seeds;
 
   /* ---------------- utilitats ---------------- */
   function safeGet(key, fallback) {
@@ -66,9 +70,9 @@
   }
   function paintCount() { const el = $('stat-generated'); if (el) el.textContent = String(generatedCount); }
   function bumpCount(n) { generatedCount += n; safeSet(STAT_KEY, generatedCount); paintCount(); }
-  function routeHash(view, arg) { return '#' + view + (arg ? '/' + encodeURIComponent(arg) : ''); }
-  function updateHashSilently(view, arg) {
-    const target = routeHash(view, arg);
+  function routeHash(view, arg, code) { return '#' + view + (arg ? '/' + encodeURIComponent(arg) : '') + (code ? '/' + encodeURIComponent(code) : ''); }
+  function updateHashSilently(view, arg, code) {
+    const target = routeHash(view, arg, code);
     if (global.location.hash === target) return;
     try { global.history.replaceState(null, '', target); } catch (e) { global.location.hash = target; }
   }
@@ -96,13 +100,19 @@
   /* ---------------- navegació ---------------- */
   function parseRoute() {
     const raw = global.location.hash.replace(/^#\/?/, '');
-    let view = 'inici', arg = '';
+    let view = 'inici', arg = '', code = '';
     if (raw) {
       const parts = raw.split('/');
-      try { view = decodeURIComponent(parts[0] || 'inici'); arg = decodeURIComponent(parts.slice(1).join('/') || ''); } catch (e) { view = 'inici'; arg = ''; }
+      try {
+        view = decodeURIComponent(parts[0] || 'inici');
+        arg = decodeURIComponent(parts[1] || '');
+        code = decodeURIComponent(parts.slice(2).join('/') || '');
+      } catch (e) { view = 'inici'; arg = ''; code = ''; }
     }
-    if (VIEWS.indexOf(view) === -1) { view = 'inici'; arg = ''; }
-    return { view, arg };
+    if (VIEWS.indexOf(view) === -1) { view = 'inici'; arg = ''; code = ''; }
+    // #examen/CODI: el codi va directament després de la vista
+    if (view === 'examen' && arg && !code) { code = arg; arg = ''; }
+    return { view, arg, code };
   }
 
   function navigate(view, opts) {
@@ -121,7 +131,17 @@
   }
 
   function handleRoute() {
-    const { view, arg } = parseRoute();
+    const { view, arg, code } = parseRoute();
+    // Un codi a l'URL té prioritat: reprodueix exactament aquell exercici
+    if (code && (view === 'generador' || view === 'examen')) {
+      const cur = view === 'examen' ? state.exam : (state.topic === 'test' ? state.quiz : state.exercise);
+      const curCode = cur && cur.seedInfo ? cur.seedInfo.code : '';
+      if (code.toUpperCase() !== curCode && code.toUpperCase() !== (cur && cur.seedInfo && cur.seedInfo.typed)) {
+        if (state.view === 'examen' && view !== 'examen') pauseTimer();
+        state.view = view;
+        if (loadCode(code, { fromRoute: true })) return;
+      }
+    }
     if (view === 'teoria' && arg && global.TheoryContent.getTheory()[arg]) state.theory = arg;
     if (view === 'generador' && TOPICS.includes(arg)) state.topic = arg;
     if (view === 'dossier' && DOSSIER_TOPICS.includes(arg)) state.dossierTopic = arg;
@@ -145,6 +165,7 @@
     if (view === 'dossier') renderDossier();
     if (view === 'examen') ensureExam();
     if (view === 'anteriors') renderPast();
+    if (view === 'desats') renderSaved();
     global.scrollTo(0, 0);
   }
 
@@ -246,16 +267,17 @@
     syncGeneratorTabs();
     if (state.topic === 'test') {
       if (!state.quiz || state.quizFilterUsed !== state.modes.test) generateQuiz(true);
+      else { paintSeedBar('quiz'); syncHash(); }
       return;
     }
     if (!state.exercise || state.exercise.topicKey !== state.topic || state.exercise.modeKey !== state.modes[state.topic]) generateExercise(true);
-    else renderExercise(state.exercise);
+    else { renderExercise(state.exercise); syncHash(); }
   }
   function selectTopic(topic) {
     if (!TOPICS.includes(topic)) return;
     if (state.topic !== topic) { state.topic = topic; state.exercise = null; state.quiz = null; state.solutionVisible = false; }
     renderGenerator();
-    updateHashSilently('generador', topic);
+    syncHash();
   }
   function selectMode(mode) {
     if (state.modes[state.topic] === mode) return;
@@ -263,23 +285,65 @@
     paintModes();
     if (state.topic === 'test') generateQuiz(true); else generateExercise(true);
   }
-  function makeExercise(topic, mode) {
+
+  /* ---------------- llavors ----------------
+     Tot el que es genera passa per aquí: build*(…, seed) és pur
+     (només depèn de la llavor), i fresh() tria llavors noves de
+     veritat aleatòries per mantenir la varietat d'exercicis. */
+  function buildExercise(topic, mode, seed) {
+    const rng = new global.Rand.RNG(seed);
+    if (mode === 'nous') return global.NouEx.generate(rng, topic);
     const opts = mode && mode !== 'mix' ? { template: mode } : {};
-    if (topic === 'integrals') return global.IntEx.generate(null, opts);
-    if (topic === 'edos') return global.OdeEx.generate(null, opts);
+    if (topic === 'integrals') return global.IntEx.generate(rng, opts);
+    if (topic === 'edos') return global.OdeEx.generate(rng, opts);
     return null;
   }
-  function generateExercise(countIt) {
-    if (state.topic === 'test') { generateQuiz(countIt); return; }
+  function buildQuiz(mode, seed) {
+    if (mode === 'nou') return global.NouEx.quizSet(5, new global.Rand.RNG(seed));
+    return global.MCQ.generateSet(5, new global.Rand.RNG(seed), mode === 'all' ? null : mode);
+  }
+  function buildExam(format, seed) { return global.ExamGen.generate(new global.Rand.RNG(seed), format); }
+  function fresh(build) {
+    for (let i = 0; i < 8; i++) {
+      const seed = Seeds.newSeed();
+      const out = safeRun(() => build(seed), null);
+      if (out) return { out, seed };
+    }
+    return null;
+  }
+  function stamp(obj, kind, mode, seed, extra) {
+    const fp = Seeds.fingerprint(kind, obj);
+    const code = Seeds.encode(kind, String(mode).toUpperCase(), seed, fp);
+    const info = Object.assign({ kind, mode: String(mode).toUpperCase(), seed, fp, code, status: 'new' }, extra || {});
+    if (Array.isArray(obj)) Object.defineProperty(obj, 'seedInfo', { value: info, writable: true, enumerable: false });
+    else obj.seedInfo = info;
+    return obj;
+  }
+  function currentFor(target) { return target === 'exam' ? state.exam : target === 'quiz' ? state.quiz : state.exercise; }
+  function syncHash() {
+    if (state.view === 'generador') {
+      const cur = state.topic === 'test' ? state.quiz : state.exercise;
+      updateHashSilently('generador', state.topic, cur && cur.seedInfo ? cur.seedInfo.code : '');
+    } else if (state.view === 'examen') {
+      updateHashSilently('examen', state.exam && state.exam.seedInfo ? state.exam.seedInfo.code : '');
+    }
+  }
+
+  function generateExercise(countIt, seed) {
+    if (state.topic === 'test') { generateQuiz(countIt, seed); return true; }
+    const topic = state.topic, mode = state.modes[topic];
     let ex = null;
-    for (let i = 0; i < 6 && !ex; i++) ex = safeRun(() => makeExercise(state.topic, state.modes[state.topic]), null);
-    if (!ex) return;
-    ex.topicKey = state.topic;
-    ex.modeKey = state.modes[state.topic];
+    if (seed !== undefined) { ex = safeRun(() => buildExercise(topic, mode, seed), null); if (!ex) return false; }
+    else { const r = fresh(sd => buildExercise(topic, mode, sd)); if (!r) return false; ex = r.out; seed = r.seed; }
+    ex.topicKey = topic;
+    ex.modeKey = mode;
+    stamp(ex, Seeds.KIND_OF_TOPIC[topic], mode, seed);
     state.exercise = ex;
     state.solutionVisible = false;
     renderExercise(ex);
+    syncHash();
     if (countIt) bumpCount(1);
+    return true;
   }
   function renderExercise(ex) {
     if ($('exercise-badge')) $('exercise-badge').textContent = BADGES[ex.topicKey] || 'Exercici';
@@ -293,20 +357,27 @@
       solution.hidden = !state.solutionVisible;
     }
     if ($('btn-toggle-solution')) $('btn-toggle-solution').textContent = state.solutionVisible ? 'Amaga la solució' : 'Mostra tota la solució';
+    paintSeedBar('exercise');
   }
   function toggleSolution() { state.solutionVisible = !state.solutionVisible; if (state.exercise) renderExercise(state.exercise); }
 
   /* ---------------- test ---------------- */
-  function generateQuiz(countIt) {
+  function generateQuiz(countIt, seed) {
     const mode = state.modes.test;
-    const set = global.MCQ.generateSet(mode === 'all' ? 5 : 5, null, mode === 'all' ? null : mode);
+    let set = null;
+    if (seed !== undefined) { set = safeRun(() => buildQuiz(mode, seed), null); if (!set) return false; }
+    else { const r = fresh(sd => buildQuiz(mode, sd)); if (!r) return false; set = r.out; seed = r.seed; }
+    stamp(set, 'TEST', mode, seed);
     state.quiz = set;
     state.quizFilterUsed = mode;
     state.quizRevealed = false;
     const list = $('quiz-list');
     if (list) list.innerHTML = global.McqUI.render(set) + '<p class="muted mcq-note">Clica una opció: et diem si és correcta i et mostrem la solució. Puntuació a l\'examen: +0,8 encert, −0,2 error.</p>';
     if ($('btn-reveal-quiz')) $('btn-reveal-quiz').textContent = 'Mostra solucions';
+    paintSeedBar('quiz');
+    syncHash();
     if (countIt) bumpCount(1);
+    return true;
   }
   function revealQuiz() {
     state.quizRevealed = !state.quizRevealed;
@@ -319,7 +390,7 @@
   function ensureExam() {
     paintFormats();
     if (!state.exam) newExam(false);
-    else if (state.examPainted !== state.exam) paintExam();
+    else { if (state.examPainted !== state.exam) paintExam(); syncHash(); }
   }
   function paintFormats() {
     const box = $('exam-format');
@@ -328,17 +399,21 @@
     box.innerHTML = '<span class="toolbar-label">Format:</span>' + Object.keys(F).map(k =>
       '<button type="button" class="mode-chip' + (k === state.examFormat ? ' active' : '') + '" data-format="' + k + '">' + F[k].label + '</button>').join('');
   }
-  function newExam(countIt) {
+  function newExam(countIt, seed) {
+    const format = state.examFormat;
     let exam = null;
-    for (let i = 0; i < 6 && !exam; i++) exam = safeRun(() => global.ExamGen.generate(null, state.examFormat), null);
-    if (!exam) return;
+    if (seed !== undefined) { exam = safeRun(() => buildExam(format, seed), null); if (!exam) return false; }
+    else { const r = fresh(sd => buildExam(format, sd)); if (!r) return false; exam = r.out; seed = r.seed; }
+    stamp(exam, 'PARCIAL', format, seed);
     state.exam = exam;
     state.examSolutions = false;
     state.examDelivered = false;
     state.timer.total = exam.minutes * 60;
     paintExam();
     resetTimer();
+    syncHash();
     if (countIt) bumpCount(1);
+    return true;
   }
   function paintExam() {
     const paper = $('exam-paper'), solutions = $('exam-solutions');
@@ -353,6 +428,7 @@
       });
     }
     state.examPainted = state.exam;
+    paintSeedBar('exam');
     paintGrade();
     if (solutions) { solutions.innerHTML = state.exam.solutionHTML; solutions.hidden = !state.examSolutions; }
     if ($('btn-show-exam-solutions')) $('btn-show-exam-solutions').textContent = state.examSolutions ? 'Amaga solucions' : 'Mostra solucions';
@@ -404,6 +480,244 @@
     paintGrade();
     const box = $('exam-grade');
     if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+
+  /* ---------------- codi de l'exercici, desar i carregar ---------------- */
+  const SEED_BAR = { exercise: 'seed-bar-exercise', quiz: 'seed-bar-quiz', exam: 'seed-bar-exam' };
+  const TEST_LABEL = { all: 'Integrals i EDO', int: 'Integrals', edo: 'EDO', nou: 'Novetats 2025/26' };
+
+  function showToast(msg, kind) {
+    const t = $('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.className = 'toast' + (kind ? ' ' + kind : '');
+    t.hidden = false;
+    clearTimeout(showToast.id);
+    showToast.id = setTimeout(() => { t.hidden = true; }, kind === 'bad' ? 6000 : 2600);
+  }
+  function copyText(text) {
+    const fallback = () => {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      ta.remove();
+      return ok;
+    };
+    if (global.navigator && global.navigator.clipboard && global.isSecureContext) {
+      return global.navigator.clipboard.writeText(text).then(() => true, () => fallback());
+    }
+    return Promise.resolve(fallback());
+  }
+  function linkFor(info) {
+    const base = global.location.href.split('#')[0];
+    if (info.kind === 'PARCIAL') return base + routeHash('examen', info.code);
+    return base + routeHash('generador', Seeds.KINDS[info.kind].topic, info.code);
+  }
+  function titleFor(target, obj) {
+    const info = obj.seedInfo;
+    if (target === 'exam') return 'Parcial · ' + global.ExamGen.FORMATS[info.mode].label;
+    if (target === 'quiz') return 'Test · ' + TEST_LABEL[info.mode.toLowerCase()];
+    return (BADGES[obj.topicKey] || 'Exercici') + ' · ' + (obj.title || '');
+  }
+  function snapshotOf(target, obj) {
+    if (target === 'quiz') return { mcq: obj.map(q => ({ q: q.q, options: q.options, answer: q.answer, sol: q.sol, topic: q.topic })) };
+    if (target === 'exam') return { statementHTML: obj.statementHTML, solutionHTML: obj.solutionHTML, mcq: obj.mcq };
+    return { statementHTML: obj.statementHTML, solutionHTML: obj.solutionHTML };
+  }
+  function statusHTML(info) {
+    if (info.status === 'ok') return '<span class="seed-status ok" title="L\'exercici regenerat coincideix exactament amb el del codi">✓ Verificat</span>';
+    if (info.status === 'mismatch') return '<span class="seed-status bad">⚠ No coincideix</span>';
+    if (info.status === 'unchecked') return '<span class="seed-status warn" title="El codi no tenia els 3 caràcters de control">Sense control</span>';
+    return '';
+  }
+  function paintSeedBar(target) {
+    const el = $(SEED_BAR[target]);
+    const cur = currentFor(target);
+    if (!el) return;
+    if (!cur || !cur.seedInfo) { el.hidden = true; return; }
+    const info = cur.seedInfo;
+    const saved = Seeds.isSaved(info.code);
+    let warn = '';
+    if (info.status === 'mismatch') {
+      const rec = info.typed ? Seeds.get(info.typed) : null;
+      warn = `<div class="seed-warn">El codi <code>${esc(info.typed || '')}</code> no correspon a aquest exercici: o bé hi ha una errada en copiar-lo, o es va crear amb una altra versió del generador. L'exercici que veus és el de la llavor <code>${Seeds.seedTo36(info.seed)}</code>, i el seu codi correcte és <code>${info.code}</code>.` +
+        (rec && rec.snapshot ? ` <button type="button" class="link-btn" data-seed-act="snapshot" data-code="${esc(info.typed)}">Veure la còpia desada de l'exercici original →</button>` : '') + '</div>';
+    }
+    el.hidden = false;
+    el.innerHTML = `
+      <div class="seed-main">
+        <span class="seed-label">Codi</span>
+        <code class="seed-code" title="Llavor ${info.seed} · ${Seeds.GEN_VERSION}">${info.code}</code>
+        ${statusHTML(info)}
+      </div>
+      <div class="seed-actions">
+        <button type="button" class="btn tiny ghost" data-seed-act="copy" data-target="${target}">Copia el codi</button>
+        <button type="button" class="btn tiny ghost" data-seed-act="link" data-target="${target}">Copia l'enllaç</button>
+        <button type="button" class="btn tiny ${saved ? 'ghost seed-saved' : 'primary'}" data-seed-act="save" data-target="${target}" aria-pressed="${saved}">${saved ? '★ Desat' : '☆ Desa'}</button>
+      </div>${warn}`;
+  }
+  function toggleSave(target) {
+    const obj = currentFor(target);
+    if (!obj || !obj.seedInfo) return;
+    const info = obj.seedInfo;
+    if (Seeds.isSaved(info.code)) {
+      if (!global.confirm('Vols treure aquest exercici dels desats?\n' + info.code)) return;
+      Seeds.remove(info.code);
+      showToast('Tret dels desats.');
+    } else {
+      const ok = Seeds.save({ code: info.code, kind: info.kind, mode: info.mode, seed: info.seed, fp: info.fp, title: titleFor(target, obj), snapshot: snapshotOf(target, obj) });
+      showToast(ok ? 'Desat! El trobaràs a «Desats».' : 'No s\'ha pogut desar (el navegador no deixa guardar dades).', ok ? 'good' : 'bad');
+    }
+    paintSeedBar(target);
+    paintSavedCount();
+  }
+  function handleSeedAction(btn) {
+    const act = btn.dataset.seedAct, target = btn.dataset.target;
+    const obj = target ? currentFor(target) : null;
+    if (act === 'copy' && obj) copyText(obj.seedInfo.code).then(ok => showToast(ok ? 'Codi copiat: ' + obj.seedInfo.code : 'Copia\'l a mà: ' + obj.seedInfo.code, ok ? 'good' : ''));
+    else if (act === 'link' && obj) copyText(linkFor(obj.seedInfo)).then(ok => showToast(ok ? 'Enllaç copiat.' : 'No s\'ha pogut copiar l\'enllaç.', ok ? 'good' : 'bad'));
+    else if (act === 'save') toggleSave(target);
+    else if (act === 'snapshot') { navigate('desats'); showSnapshot(btn.dataset.code); }
+  }
+
+  /* Carrega un codi: regenera l'exercici amb la seva llavor i el verifica */
+  function loadCode(raw, opts) {
+    opts = opts || {};
+    let parsed;
+    try { parsed = Seeds.parse(raw); }
+    catch (e) { showToast(e instanceof Seeds.CodeError ? e.message : 'Codi no vàlid.', 'bad'); return false; }
+    const typed = Seeds.encode(parsed.kind, parsed.mode, parsed.seed) + (parsed.check ? '-' + parsed.check : '');
+    let ok, target, view;
+    if (parsed.kind === 'PARCIAL') {
+      state.examFormat = parsed.mode; target = 'exam'; view = 'examen';
+      pauseTimer();
+      ok = newExam(true, parsed.seed);
+    } else {
+      state.topic = parsed.topic;
+      state.modes[parsed.topic] = parsed.mode.toLowerCase();
+      target = parsed.kind === 'TEST' ? 'quiz' : 'exercise'; view = 'generador';
+      ok = parsed.kind === 'TEST' ? generateQuiz(true, parsed.seed) : generateExercise(true, parsed.seed);
+    }
+    if (!ok) { showToast('Aquest codi no genera cap exercici vàlid. Revisa\'l.', 'bad'); return false; }
+    const info = currentFor(target).seedInfo;
+    info.status = Seeds.verify(parsed, info.fp);
+    info.typed = typed;
+    if (!opts.fromRoute) {
+      const hash = view === 'examen' ? routeHash('examen', info.code) : routeHash('generador', state.topic, info.code);
+      try { global.history.pushState(null, '', hash); } catch (e) { /* res */ }
+    }
+    state.view = view;
+    showView(view);
+    paintSeedBar(target);
+    if (info.status === 'ok') showToast('✓ Codi carregat i verificat: és exactament el mateix exercici.', 'good');
+    else if (info.status === 'mismatch') showToast('⚠ Aquest codi no coincideix amb l\'exercici generat. Mira l\'avís sota l\'exercici.', 'bad');
+    else showToast('Codi carregat (sense caràcters de control, no es pot verificar).');
+    return true;
+  }
+
+  /* ---------------- vista «Desats» ---------------- */
+  function paintSavedCount() {
+    const n = Seeds.readAll().length;
+    $$('[data-saved-count]').forEach(el => { el.textContent = String(n); });
+  }
+  function fmtDate(iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return '';
+    return d.toLocaleDateString('ca-ES', { day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' + d.toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit' });
+  }
+  function renderSaved() {
+    paintSavedCount();
+    const box = $('saved-list');
+    if (!box) return;
+    const list = Seeds.readAll();
+    if (!list.length) {
+      box.innerHTML = '<div class="saved-empty"><strong>Encara no has desat cap exercici.</strong><p class="muted">Al Generador, al Test o al Parcial, prem «☆ Desa» al costat del codi de l\'exercici.</p></div>';
+      return;
+    }
+    box.innerHTML = list.map(r => {
+      const K = Seeds.KINDS[r.kind] || { label: r.kind };
+      return `
+      <article class="saved-card" data-code="${esc(r.code)}">
+        <div class="saved-top"><span class="tag ${r.kind === 'PARCIAL' ? 'amber' : r.kind === 'EDO' ? 'teal' : r.kind === 'TEST' ? 'red' : 'blue'}">${esc(K.label)}</span><strong>${esc(r.title || r.code)}</strong></div>
+        <code class="seed-code">${esc(r.code)}</code>
+        <div class="saved-meta muted">${r.savedAt ? 'Desat el ' + fmtDate(r.savedAt) : ''}</div>
+        <input class="saved-note" type="text" maxlength="200" placeholder="Nota (p. ex. «el vaig fallar a l'apartat b»)" value="${esc(r.note || '')}" aria-label="Nota">
+        <div class="saved-actions">
+          <button type="button" class="btn small primary" data-saved-act="open">Obre</button>
+          <button type="button" class="btn small ghost" data-saved-act="copy">Copia el codi</button>
+          ${r.snapshot ? '<button type="button" class="btn small ghost" data-saved-act="snapshot">Còpia desada</button>' : ''}
+          <button type="button" class="btn small ghost danger" data-saved-act="del">Esborra</button>
+        </div>
+      </article>`;
+    }).join('');
+  }
+  function showSnapshot(code) {
+    const rec = Seeds.get(code);
+    const box = $('saved-preview');
+    if (!box || !rec || !rec.snapshot) { showToast('No hi ha cap còpia desada d\'aquest exercici.', 'bad'); return; }
+    const sn = rec.snapshot;
+    let body = '';
+    if (sn.mcq && !sn.statementHTML) body = global.McqUI.render(sn.mcq);
+    else {
+      body = sn.statementHTML || '';
+      if (sn.mcq) body = body.replace(/<div class="mcq-slot"><\/div>/, global.McqUI.render(sn.mcq));
+      body += '<h3 class="snapshot-sol-title">Solució</h3>' + (sn.solutionHTML || '');
+    }
+    box.hidden = false;
+    box.innerHTML = `
+      <div class="snapshot-head">
+        <div><div class="eyebrow">Còpia desada · només lectura</div><h2>${esc(rec.title || rec.code)}</h2><code class="seed-code">${esc(rec.code)}</code></div>
+        <button type="button" class="btn small ghost" data-saved-act="close-preview">Tanca</button>
+      </div>
+      <p class="muted">És el contingut exacte que tenies quan el vas desar. Per resoldre'l amb correcció automàtica, fes servir «Obre».</p>
+      <div class="exam-paper snapshot-paper">${body}</div>`;
+    const set = box.querySelector('.mcq-set');
+    if (set) global.McqUI.reveal(set, true);
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function handleSavedClick(e) {
+    const btn = e.target.closest('[data-saved-act]');
+    if (!btn) return;
+    const act = btn.dataset.savedAct;
+    if (act === 'close-preview') { $('saved-preview').hidden = true; return; }
+    const card = btn.closest('.saved-card');
+    const code = card && card.dataset.code;
+    if (!code) return;
+    if (act === 'open') loadCode(code);
+    else if (act === 'copy') copyText(code).then(ok => showToast(ok ? 'Codi copiat: ' + code : 'Copia\'l a mà: ' + code, ok ? 'good' : ''));
+    else if (act === 'snapshot') showSnapshot(code);
+    else if (act === 'del') {
+      if (!global.confirm('Vols esborrar aquest exercici desat?\n' + code)) return;
+      Seeds.remove(code);
+      renderSaved();
+      showToast('Esborrat.');
+    }
+  }
+  function exportSaved() {
+    const n = Seeds.readAll().length;
+    if (!n) { showToast('No tens cap exercici desat per exportar.', 'bad'); return; }
+    const blob = new Blob([Seeds.exportJSON()], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'calcul-exercicis-desats-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    showToast('Còpia de seguretat descarregada (' + n + ' exercicis).', 'good');
+  }
+  function importSaved(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const added = Seeds.importJSON(String(reader.result));
+        renderSaved();
+        showToast(added ? 'Importats ' + added + ' exercicis.' : 'No hi havia cap exercici nou per importar.', added ? 'good' : '');
+      } catch (err) { showToast(err.message || 'No s\'ha pogut importar.', 'bad'); }
+    };
+    reader.readAsText(file);
   }
 
   /* ---------------- exercicis guiats ---------------- */
@@ -562,7 +876,29 @@
     on('dossier-paper', 'click', handleDossierClick);
     on('past-years', 'click', e => { const chip = e.target.closest('[data-past]'); if (chip) selectPast(chip.dataset.past); });
     on('past-paper', 'click', handlePastClick);
+    // llavors
+    document.addEventListener('click', e => { const b = e.target.closest('[data-seed-act]'); if (b) handleSeedAction(b); });
+    document.addEventListener('submit', e => {
+      const form = e.target.closest('form.seed-load');
+      if (!form) return;
+      e.preventDefault();
+      const input = form.querySelector('input');
+      if (input && loadCode(input.value)) input.value = '';
+    });
+    on('saved-list', 'click', handleSavedClick);
+    on('saved-preview', 'click', handleSavedClick);
+    on('saved-list', 'change', e => {
+      const inp = e.target.closest('.saved-note');
+      if (!inp) return;
+      const card = inp.closest('.saved-card');
+      Seeds.update(card.dataset.code, { note: inp.value.slice(0, 200) });
+      showToast('Nota desada.', 'good');
+    });
+    on('btn-export-saved', 'click', exportSaved);
+    on('btn-import-saved', 'click', () => { const f = $('import-saved-file'); if (f) f.click(); });
+    on('import-saved-file', 'change', e => { importSaved(e.target.files && e.target.files[0]); e.target.value = ''; });
     global.addEventListener('hashchange', handleRoute);
+    global.addEventListener('storage', e => { if (e.key && e.key.indexOf('desats') !== -1) { paintSavedCount(); if (state.view === 'desats') renderSaved(); } });
   }
 
   function init() {
@@ -571,6 +907,7 @@
     applyTheme(preferredTheme(), false);
     bind();
     paintTimer();
+    paintSavedCount();
     handleRoute();
   }
 
