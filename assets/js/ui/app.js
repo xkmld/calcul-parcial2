@@ -353,7 +353,7 @@
     state.renderedExercise = ex;
     if (statement && fresh) statement.innerHTML = (ex.statementHTML || '') + global.Practice.render(global.ExamGen.spec(ex, { title: 'Resol-ho tu' }));
     if (solution) {
-      if (fresh) solution.innerHTML = ex.solutionHTML || '';
+      if (fresh) solution.innerHTML = ex.viewSolutionHTML || ex.solutionHTML || '';
       solution.hidden = !state.solutionVisible;
     }
     if ($('btn-toggle-solution')) $('btn-toggle-solution').textContent = state.solutionVisible ? 'Amaga la solució' : 'Mostra tota la solució';
@@ -430,7 +430,7 @@
     state.examPainted = state.exam;
     paintSeedBar('exam');
     paintGrade();
-    if (solutions) { solutions.innerHTML = state.exam.solutionHTML; solutions.hidden = !state.examSolutions; }
+    if (solutions) { solutions.innerHTML = state.exam.viewSolutionHTML || state.exam.solutionHTML; solutions.hidden = !state.examSolutions; }
     if ($('btn-show-exam-solutions')) $('btn-show-exam-solutions').textContent = state.examSolutions ? 'Amaga solucions' : 'Mostra solucions';
   }
   function setExamSolutions(show) {
@@ -523,9 +523,9 @@
     return (BADGES[obj.topicKey] || 'Exercici') + ' · ' + (obj.title || '');
   }
   function snapshotOf(target, obj) {
-    if (target === 'quiz') return { mcq: obj.map(q => ({ q: q.q, options: q.options, answer: q.answer, sol: q.sol, topic: q.topic })) };
-    if (target === 'exam') return { statementHTML: obj.statementHTML, solutionHTML: obj.solutionHTML, mcq: obj.mcq };
-    return { statementHTML: obj.statementHTML, solutionHTML: obj.solutionHTML };
+    if (target === 'quiz') return { mcq: obj.map(q => ({ q: q.q, options: q.options, answer: q.answer, sol: q.solV || q.sol, topic: q.topic })) };
+    if (target === 'exam') return { statementHTML: obj.statementHTML, solutionHTML: obj.viewSolutionHTML || obj.solutionHTML, mcq: obj.mcq };
+    return { statementHTML: obj.statementHTML, solutionHTML: obj.viewSolutionHTML || obj.solutionHTML };
   }
   function statusHTML(info) {
     if (info.status === 'ok') return '<span class="seed-status ok" title="L\'exercici regenerat coincideix exactament amb el del codi">✓ Verificat</span>';
@@ -738,7 +738,7 @@
         ${ex.built.statementHTML}
         ${global.Practice.render(global.ExamGen.spec(ex.built, { title: 'Resol-ho tu' }))}
         ${solToggle('dossier-sol-toggle', i, 'Mostra tota la solució')}
-        <div class="past-solution" data-ex="${i}" hidden>${ex.built.solutionHTML}</div>
+        <div class="past-solution" data-ex="${i}" hidden>${ex.built.viewSolutionHTML || ex.built.solutionHTML}</div>
         ${ex.note ? `<div class="tip">${ex.note}</div>` : ''}
       </section>`).join('');
   }
@@ -783,7 +783,7 @@
         ${ex.statementHTML}
         ${global.Practice.render(global.ExamGen.spec(ex, { title: 'Resol-ho tu' }))}
         ${solToggle('past-sol-toggle', i, 'Mostra tota la solució')}
-        <div class="past-solution" data-ex="${i}" hidden>${ex.solutionHTML}</div>
+        <div class="past-solution" data-ex="${i}" hidden>${ex.viewSolutionHTML || ex.solutionHTML}</div>
       </section>`).join('');
     paper.innerHTML = `
       <div class="exam-paper-head">

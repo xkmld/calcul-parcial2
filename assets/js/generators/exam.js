@@ -98,7 +98,14 @@
         ${blocks.map(b => `<section><h3>${b.ex.title}</h3>${b.ex.solutionHTML}</section>`).join('')}
       </div>`;
 
-    return { format, blocks, mcq, statementHTML, solutionHTML, minutes: FORMATS[format].minutes };
+    // la mateixa solució amb les explicacions millorades (no entra a l'empremta)
+    const viewSolutionHTML = `
+      <div class="solution-block exam-solutions">
+        <h2>Solucions del parcial</h2>
+        ${mcq.length ? '<section><h3>Test</h3>' + mcq.map((q, i) => `<div class="theory-solution"><h4>${i + 1}. Resposta (${'abcde'[q.answer]})</h4>${q.solV || q.sol}</div>`).join('') + '</section>' : ''}
+        ${blocks.map(b => `<section><h3>${b.ex.title}</h3>${b.ex.viewSolutionHTML || b.ex.solutionHTML}</section>`).join('')}
+      </div>`;
+    return { format, blocks, mcq, statementHTML, solutionHTML, viewSolutionHTML, minutes: FORMATS[format].minutes };
   }
 
   // Full de respostes (Practice) a partir d'un exercici construït

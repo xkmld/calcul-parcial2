@@ -31,9 +31,13 @@
     return false;
   }
   function tidyTeX(s) {
-    if (s.indexOf('\\frac') === -1 && s.indexOf(')^{0}') === -1) return s;
     let out = s.replace(/\(1 - \\(?:cos|sin)\^\{2\}x\)\^\{0\}/g, '')
-      .replace(/\\frac\{1\\pi\}/g, '\\frac{\\pi}');
+      .replace(/\\frac\{1\\pi\}/g, '\\frac{\\pi}')
+      .replace(/\\cdot -(\d+)(?![\d.])/g, '\\cdot (-$1)')          // 3\cdot -1 → 3\cdot(-1)
+      .replace(/\)\^\{1\}/g, ')')                                   // (1 - t^2)^{1} → (1 - t^2)
+      .replace(/([-+]) \((\d+)\)/g, '$1 $2')                         // r - (1) → r - 1
+      .replace(/\\frac\{((?:[^{}]|\{[^{}]*\})*)\}\{\(((?:[^(){}]|\{[^{}]*\})*)\)\}/g, '\\frac{$1}{$2}'); // \frac{A}{(x - 3)} → \frac{A}{x - 3}
+    if (out.indexOf('\\frac') === -1) return out;
     const re = /\\frac\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}\{1\}/g;
     out = out.replace(re, (m, a, off, str) => {
       const prev = str.slice(Math.max(0, off - 1), off);

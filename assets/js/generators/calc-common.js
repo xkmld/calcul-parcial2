@@ -176,20 +176,28 @@
 
   // Compon un exercici a partir d'apartats.
   // piece = { q: enunciat de l'apartat, title, fields, sol, self?, selfNote? }
+  /* Cada apartat pot portar dues solucions:
+     · sol  — el text «canònic». És el que entra a l'empremta dels codis
+              (Seeds.fingerprint), així que NO es pot canviar mai.
+     · solV — una versió millorada per mostrar a pantalla (opcional).
+     solutionHTML és sempre el canònic; viewSolutionHTML i les solucions
+     de cada apartat (parts[i].solutionHTML) fan servir solV si n'hi ha. */
   function compose(intro, pieces, title, extra) {
     const parts = pieces.map((p, i) => ({
       title: p.title,
       fields: p.fields || [],
       self: !!p.self,
       selfNote: p.selfNote,
-      solutionHTML: '<h4>' + LETTER(i) + ' ' + p.title + '</h4>' + p.sol
+      solutionHTML: '<h4>' + LETTER(i) + ' ' + p.title + '</h4>' + (p.solV || p.sol)
     }));
+    const canon = pieces.map((p, i) => '<h4>' + LETTER(i) + ' ' + p.title + '</h4>' + p.sol);
     const single = pieces.length === 1 && !intro;
     return Object.assign({
       title,
       statementHTML: (intro ? '<p>' + intro + '</p>' : '') +
         (single ? '<p>' + pieces[0].q + '</p>' : '<ol class="parts">' + pieces.map(p => '<li>' + p.q + (p.pts ? ' <span class="pts-inline">(' + p.pts + ')</span>' : '') + '</li>').join('') + '</ol>'),
-      solutionHTML: '<div class="solution-block">' + parts.map(p => p.solutionHTML).join('') + '</div>',
+      solutionHTML: '<div class="solution-block">' + canon.join('') + '</div>',
+      viewSolutionHTML: '<div class="solution-block">' + parts.map(p => p.solutionHTML).join('') + '</div>',
       parts
     }, extra || {});
   }

@@ -15,7 +15,7 @@
         <div class="mcq-q"><span class="q-letter">${i + 1}.</span> <span>${q.q}</span>${q.topic ? `<span class="mcq-topic">${q.topic}</span>` : ''}</div>
         <div class="mcq-opts">${q.options.map((o, k) => `<button type="button" class="mcq-opt" data-i="${k}"><span class="mcq-let">(${LET[k]})</span> <span>${o}</span></button>`).join('')}</div>
         <div class="theory-feedback" hidden></div>
-        <div class="mcq-sol" hidden>${q.sol}</div>
+        <div class="mcq-sol" hidden>${q.solV || q.sol}</div>
       </div>`).join('') + '</div>';
   }
 

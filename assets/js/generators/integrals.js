@@ -31,6 +31,16 @@
     if (inn === 1) return String(out);
     return (out === 1 ? '' : out) + '\\sqrt{' + inn + '}';
   }
+  // e^{ax}·Q(x) amb format net (per a les explicacions ampliades)
+  function polyE(Q, E) {
+    const nz = P.norm(Q).filter(c => !c.isZero());
+    if (nz.length !== 1) return E + R`\left(${P.tex(Q)}\right)`;
+    const k = P.deg(Q), c = Q[k];
+    if (k === 0) return c.isOne() ? E : c.eq(-1) ? '-' + E : frTeX(c) + E;
+    return coefTeX(c) + mono(k) + E;
+  }
+  const parenP = p => (P.norm(p).filter(c => !c.isZero()).length > 1 ? '(' + P.tex(p) + ')' : P.tex(p));
+  const lcm = (a, b) => a / gcd(a, b) * b;
   // n^{3/2} = n√n
   function pow32TeX(n) {
     let out = 1, inn = n;
@@ -266,6 +276,66 @@
     }
     const sol2 = R`<p>Integrem terme a terme ($\int\frac{dx}{x-a} = \ln|x-a|$, $\int\frac{dx}{(x-a)^{2}} = -\frac{1}{x-a}$):</p>` + quadNote +
       $$(R`\int ${integrand}\,dx = ${prim.tex}`);
+    /* ---- Explicació ampliada per a pantalla (solV). sol1 i sol2 són el text
+       canònic dels codis: no es poden tocar. ---- */
+    const solved = new Set(unknowns.map((u, i) => i).filter(i => !rest.includes(i)));
+    const eqs = Array.from({ length: P.deg(data.D) }, (_, r) => ({ r, c: unknowns.map(u => fr(u.mult[r] || 0)), rhs: fr(N[r] || 0) }));
+    const powLbl = r => (r === 0 ? 'Terme independent' : R`Coeficient de $${r === 1 ? 'x' : 'x^{' + r + '}'}$`);
+    const eqLine = e => sumTeX(unknowns.map((u, i) => term(e.c[i], names[i]))) + ' = ' + frTeX(e.rhs);
+    const restLines = [];
+    for (let guard = 0; guard < 8 && rest.some(i => !solved.has(i)); guard++) {
+      const e = eqs.slice().reverse().find(q => unknowns.filter((u, i) => !q.c[i].isZero() && !solved.has(i)).length === 1);
+      if (!e) break;
+      const i = unknowns.findIndex((u, j) => !e.c[j].isZero() && !solved.has(j));
+      const knownHere = unknowns.map((u, j) => j).filter(j => j !== i && !e.c[j].isZero());
+      restLines.push(R`${powLbl(e.r)}: $${eqLine(e)}$.` + (knownHere.length ? R` Com que $${knownHere.map(j => names[j] + ' = ' + frTeX(coefs[j])).join(',\ ')}$, surt` : ' Surt') + R` $${names[i]} = ${frTeX(coefs[i])}$.`);
+      solved.add(i);
+    }
+    if (rest.some(i => !solved.has(i))) restLines.push(R`Resolent el sistema que formen aquestes equacions: ${rest.map(i => '$' + names[i] + ' = ' + frTeX(coefs[i]) + '$').join(', ')}.`);
+    const restV = rest.length ? R`<p>${subs.length ? 'Per a les constants que falten' : 'Per trobar les constants'}, desenvolupem la dreta i igualem els coeficients de cada potència de $x$:</p><ul>` + restLines.map(l => '<li>' + l + '</li>').join('') + '</ul>' : '';
+    let decompV = sumTeX(unknowns.map((u, i) => {
+      if (u.f.kind !== 'lin') return null;
+      const den = factorTeX(u.f, u.j);
+      return term(coefs[i], den, '', { over: true, denP: den.startsWith('(') ? den : '(' + den + ')' });
+    }).filter(Boolean));
+    if (qi >= 0) {
+      const Lq = lcm(coefs[qi].d, coefs[qi + 1].d);
+      let nb = coefs[qi].mul(Lq), nc = coefs[qi + 1].mul(Lq), sg = ' + ';
+      if (nb.n < 0 || (nb.isZero() && nc.n < 0)) { nb = nb.neg(); nc = nc.neg(); sg = ' - '; }
+      const Qp = factorTeX(unknowns[qi].f, 1);
+      decompV += sg + R`\frac{${P.tex([nc, nb])}}{${Lq === 1 ? Qp.replace(/^\(|\)$/g, '') : Lq + Qp}}`;
+    }
+    const solV1 = R`<p>El denominador ja està factoritzat i el grau del numerador és menor que el del denominador, així que no cal dividir. Plantegem:</p>` +
+      $$(R`${integrand} = ${form}`) +
+      R`<p>Multipliquem les dues bandes pel denominador $${denTeX}$:</p>` + $$(R`${P.tex(N)} = ${multTeX}`) +
+      (subs.length ? R`<p>Si donem a $x$ el valor d'una arrel del denominador, tots els termes menys un s'anul·len:</p><ul>` + subs.map(t => '<li>' + t + '</li>').join('') + '</ul>' : '') +
+      restV + R`<p>Per tant:</p>` + $$(R`${integrand} = ${decompV}`) +
+      R`<p class="muted">Comprovació ràpida: dona un valor qualsevol a $x$ (per exemple $x = ${top + 1}$) a les dues bandes; ha de sortir el mateix.</p>`;
+    const intLines = [];
+    unknowns.forEach((u, i) => {
+      const c = coefs[i];
+      if (u.f.kind === 'lin') {
+        if (c.isZero()) return;
+        const a = u.f.a, den = factorTeX(u.f, u.j);
+        if (u.j === 1) intLines.push(R`$${sumTeX([term(c, R`\int\frac{dx}{${xm(a)}}`)])} = ${sumTeX([term(c, R`\ln|${xm(a)}|`)])}$`);
+        else {
+          const k = u.j - 1, dd = k === 1 ? xm(a) : xmP(a, k);
+          intLines.push(R`$${sumTeX([term(c, R`\int\frac{dx}{${den}}`)])} = ${sumTeX([term(c.div(-k), dd, '', { over: true, denP: dd.startsWith('(') || dd === 'x' ? dd : '(' + dd + ')' })])}$ <span class="muted">(és una potència: $\int (${xm(a)})^{-${u.j}}dx = \frac{(${xm(a)})^{-${k}}}{-${k}}$)</span>`);
+        }
+      } else if (u.j === 'x') {
+        const f = u.f, B = c, C = coefs[i + 1], r = Math.sqrt(f.q - f.p * f.p), Q = P.tex([F(f.q), F(2 * f.p), F(1)]);
+        const K = C.sub(B.mul(f.p));
+        const at = f.p === 0 ? (r === 1 ? 'x' : R`\frac{x}{${r}}`) : (r === 1 ? '(' + xm(-f.p) + ')' : R`\frac{${xm(-f.p)}}{${r}}`);
+        let t = R`Terme amb $${Q}$ (amb $B = ${frTeX(B)}$, $C = ${frTeX(C)}$): `;
+        if (f.p === 0) t += R`separem la part que és mitja derivada del denominador ($(${Q})' = 2x$):` + $$(R`${sumTeX([term(B.div(2), R`\int\frac{2x}{${Q}}dx`), term(C, R`\int\frac{dx}{${Q}}`)])} = ${sumTeX([term(B.div(2), R`\ln(${Q})`), term(C.div(r), R`\arctan ${at}`)])}`) ;
+        else t += R`completem quadrats, $${Q} = (${xm(-f.p)})^{2} + ${r * r}$, i escrivim el numerador com $${sumTeX([term(B, '(' + xm(-f.p) + ')'), term(K, '')])}$ (la primera part és mitja derivada del denominador):` +
+          $$(R`${sumTeX([term(B.div(2), R`\int\frac{2(${xm(-f.p)})}{${Q}}dx`), term(K, R`\int\frac{dx}{(${xm(-f.p)})^{2} + ${r * r}}`)])} = ${sumTeX([term(B.div(2), R`\ln(${Q})`), term(K.div(r), R`\arctan ${at}`)])}`) ;
+        intLines.push(t);
+      }
+    });
+    const solV2 = R`<p>Integrem cada fracció per separat:</p><ul>` + intLines.map(l => '<li>' + l + '</li>').join('') + '</ul>' +
+      R`<p>Sumant-ho tot:</p>` + $$(R`\int ${integrand}\,dx = ${prim.tex}`) +
+      R`<p class="muted">Recorda el valor absolut als $\ln|x - a|$; a $\ln(x^{2} + \ldots)$ no cal perquè el quadràtic és sempre positiu.</p>`;
     const pieces = [];
     const twoParts = o.twoParts !== undefined ? o.twoParts : true;
     if (twoParts) {
@@ -274,12 +344,12 @@
         title: 'Fraccions simples',
         fields: unknowns.map((u, i) => fld.num('$' + names[i] + ' =$', frEx(coefs[i]))),
         coefs, names,
-        sol: sol1
+        sol: sol1, solV: solV1
       });
-      pieces.push({ q: R`Calculeu $\displaystyle\int ${integrand}\,dx$.`, title: 'Primitiva', fields: [fld.prim(R`$\int = $`, prim.ex, iv, { test: { kind: 'deriv', f: integrandEx } })], sol: sol2 });
+      pieces.push({ q: R`Calculeu $\displaystyle\int ${integrand}\,dx$.`, title: 'Primitiva', fields: [fld.prim(R`$\int = $`, prim.ex, iv, { test: { kind: 'deriv', f: integrandEx } })], sol: sol2, solV: solV2 });
       return pieces;
     }
-    return [{ q: R`Calculeu $\displaystyle\int ${integrand}\,dx$.`, title: 'Primitiva racional', fields: [fld.prim(R`$\int = $`, prim.ex, iv, { test: { kind: 'deriv', f: integrandEx } })], sol: sol1 + sol2 }];
+    return [{ q: R`Calculeu $\displaystyle\int ${integrand}\,dx$.`, title: 'Primitiva racional', fields: [fld.prim(R`$\int = $`, prim.ex, iv, { test: { kind: 'deriv', f: integrandEx } })], sol: sol1 + sol2, solV: solV1 + solV2 }];
   }
 
   /* =====================================================================
@@ -304,6 +374,7 @@
     const kind = o.kind || pick(rng, ['polyexp', 'polyexp', 'polytrig', 'polylog', 'expsin', 'atan']);
     const definite = o.definite !== undefined ? o.definite : rng.chance(0.4);
     let integrand, primTeX, primEx, steps, iv = [0.3, 1.8], defTeX = null, lim = null, defVal = null, fEx, limEx;
+    let stepsV = null, evalV = '';
     if (kind === 'polyexp') {
       const a = F(o.a !== undefined ? o.a : rng.pick([1, -1, 2, -2, 3]));
       const p = o.p ? o.p.map(fr) : (rng.chance(0.6) ? [F(rng.int(-2, 2)), F(1)] : [F(0), F(0), F(1)]);
@@ -321,8 +392,23 @@
           return R`\int ${integrand}\,dx = ${P.norm(p).filter(c => !c.isZero()).length > 1 ? '(' + pT + ')' : pT}\cdot ${vT} - \int ${P.norm(dp).filter(c => !c.isZero()).length > 1 ? '(' + P.tex(dp) + ')' : P.tex(dp)}\cdot ${vT}\,dx`;
         })()) +
         R`<p>Truc: $\int p(x)e^{ax}dx = e^{ax}\left(\frac{p}{a} - \frac{p'}{a^{2}} + \frac{p''}{a^{3}} - \cdots\right)$.</p>`;
+      {
+        const inv = a.inv();
+        const vT = inv.isOne() ? expTeX(a) : (inv.n < 0 ? R`\left(${coefTeX(inv)}${expTeX(a)}\right)` : coefTeX(inv) + expTeX(a));
+        const dp = P.deriv(p), Qd = P.scale(polyExpQ(dp, a), inv);
+        const trick = R`<p>Truc: $\int p(x)e^{ax}dx = e^{ax}\left(\frac{p}{a} - \frac{p'}{a^{2}} + \frac{p''}{a^{3}} - \cdots\right)$.</p>`;
+        stepsV = steps.replace(trick, '') +
+          R`<p>La integral que queda ${P.deg(dp) >= 1 ? R`torna a ser del mateix tipus: la fem un altre cop per parts, ara amb $u = ${P.tex(dp)}$` : 'és immediata'}:</p>` +
+          $$(R`\int ${parenP(dp)}\cdot ${vT}\,dx = ${polyE(Qd, expTeX(a))}`) +
+          R`<p>Restant-la del primer terme:</p>` + $$(R`\int ${integrand}\,dx = ${primTeX}`) +
+          R`<div class="tip">Truc per anar més ràpid: $\int p(x)e^{ax}dx = e^{ax}\left(\frac{p}{a} - \frac{p'}{a^{2}} + \frac{p''}{a^{3}} - \cdots\right)$.</div>`;
+      }
       if (definite) {
         lim = [0, 1];
+        {
+          const G1 = P.evalF(Q, 1), G0 = P.evalF(Q, 0);
+          evalV = R`<p>Amb $G(x) = ${primTeX.replace(' + C', '')}$: $G(1) = ${sumTeX([term(G1, a.isOne() ? 'e' : 'e^{' + frTeX(a) + '}')])}$ i $G(0) = ${frTeX(G0)}$ (perquè $e^{0} = 1$).</p>`;
+        }
         const Q1 = P.evalF(Q, 1), Q0 = P.evalF(Q, 0);
         defTeX = sumTeX([term(Q1, a.isOne() ? 'e' : 'e^{' + frTeX(a) + '}'), term(Q0.neg(), '')]);
         defVal = '(' + frEx(Q1) + '*exp(' + frEx(a) + ') - ' + frEx(Q0) + ')';
@@ -353,6 +439,14 @@
       primEx = P.ex(t1[0]) + '*' + t1[2] + ' + ' + P.ex(t2[0]) + '*' + t2[2];
       steps = R`<p>Per parts amb $u = ${pT}$, $dv = ${fn === 'sin' ? sinT : cosT}\,dx$, $v = ${fn === 'sin' ? '-' : ''}${a === 1 ? '' : R`\frac{1}{${a}}`}${fn === 'sin' ? cosT : sinT}$${P.deg(p) > 1 ? '; cal repetir-ho una segona vegada amb el terme que queda' : ''}.</p>` +
         $$(R`\int ${integrand}\,dx = ${fn === 'sin' ? '-' : ''}${a === 1 ? '' : R`\frac{1}{${a}}`}(${pT})${fn === 'sin' ? cosT : sinT} ${fn === 'sin' ? '+' : '-'} ${a === 1 ? '' : R`\frac{1}{${a}}`}\int ${P.tex(P.deriv(p))}\,${fn === 'sin' ? cosT : sinT}\,dx`);
+      {
+        const dp = P.deriv(p), ddp = P.deriv(dp), trig2 = fn === 'sin' ? cosT : sinT;
+        const R1 = fn === 'sin' ? [piece(P.scale(dp, A.inv()), sinT), piece(P.scale(ddp, A.pow(2).inv()), cosT)] : [piece(P.scale(dp, A.inv().neg()), cosT), piece(P.scale(ddp, A.pow(2).inv()), sinT)];
+        stepsV = steps + R`<p>La integral que queda ${P.deg(dp) >= 1 ? R`torna a ser per parts (ara amb $u = ${P.tex(dp)}$)` : 'és immediata'}:</p>` +
+          $$(R`\int ${parenP(dp)}\,${trig2}\,dx = ${sumTeX(R1.filter(Boolean))}`) +
+          R`<p>Ajuntant-ho tot (compte amb el signe i el factor $${a === 1 ? '1' : R`\frac{1}{${a}}`}$ de davant):</p>` + $$(R`\int ${integrand}\,dx = ${primTeX}`);
+        evalV = R`<p>Valors que calen: a $x = \pi$, $\sin(${a === 1 ? '' : a}\pi) = 0$ i $\cos(${a === 1 ? '' : a}\pi) = ${a % 2 ? -1 : 1}$; a $x = 0$, $\sin 0 = 0$ i $\cos 0 = 1$.</p>`;
+      }
       if (definite) {
         // [0, π]: sin(aπ) = 0, cos(aπ) = (−1)^a
         lim = [0, R`\pi`];
@@ -386,6 +480,8 @@
       }
       steps = R`<p>Per parts amb $u = \ln x$ (el logaritme es deriva: $du = \frac{dx}{x}$) i $dv = ${n === 0 ? 'dx' : n === -2 ? R`\frac{dx}{x^{2}}` : mono(n) + 'dx'}$, $v = ${n === 0 ? 'x' : n === -2 ? R`-\frac{1}{x}` : R`\frac{${mono(k)}}{${k}}`}$:</p>` +
         $$(n === -2 ? R`\int \frac{\ln x}{x^{2}}dx = -\frac{\ln x}{x} + \int \frac{dx}{x^{2}}` : R`\int ${integrand}\,dx = ${n === 0 ? 'x' : R`\frac{${mono(k)}}{${k}}`}\ln x - \int ${n === 0 ? '1' : R`\frac{${mono(k)}}{${k}}\cdot\frac{1}{x}`}\,dx`);
+      stepsV = steps + R`<p>La integral que queda és immediata: ${n === 0 ? R`$\int 1\,dx = x$` : n === -2 ? R`$\int\frac{dx}{x^{2}} = -\frac{1}{x}$` : R`$\frac{1}{${k}}\int ${mono(n)}\,dx = \frac{${mono(k)}}{${k * k}}$`}. Per tant:</p>` + $$(R`\int ${integrand}\,dx = ${primTeX}`);
+      evalV = R`<p>Valors que calen: $\ln e = 1$ i $\ln 1 = 0$.</p>`;
       iv = [0.5, 3];
       if (definite && n !== -2) {
         lim = [1, 'e'];
@@ -409,6 +505,15 @@
       steps = R`<p>Integral «cíclica»: fem parts dues vegades (sempre amb $u$ = la trigonomètrica, o sempre amb $u = ${E}$) i tornem a trobar la integral inicial $I$:</p>` +
         $$(R`I = \int ${integrand}\,dx \;\Rightarrow\; \left(1 + \tfrac{${b * b}}{${a * a}}\right) I = \ldots \;\Rightarrow\; I = \frac{${E}}{a^{2}+b^{2}}\left(${fn === 'sin' ? R`a\sin bx - b\cos bx` : R`a\cos bx + b\sin bx`}\right)`) +
         R`<p>amb $a = ${a}$, $b = ${b}$, $a^{2}+b^{2} = ${d}$.</p>`;
+      {
+        const sT = R`\sin(${arg})`, cT = R`\cos(${arg})`, A1 = F(1, a), BA = F(b, a), BA2 = F(b, a * a), B2A2 = F(b * b, a * a);
+        const f1 = fn === 'sin' ? sT : cT, f2 = fn === 'sin' ? cT : sT, sg = fn === 'sin' ? -1 : 1;
+        stepsV = R`<p>Integral «cíclica»: fem parts <strong>dues vegades</strong>, sempre amb $u$ = la trigonomètrica i $dv = ${E}\,dx$ ($v = ${coefTeX(A1)}${E}$), i tornem a trobar la integral inicial $I$.</p>` +
+          R`<p>Primera vegada ($u = ${f1}$):</p>` + $$(R`I = ${sumTeX([term(A1, E + f1), term(BA.mul(sg), R`\int ${E}${f2}\,dx`)])}`) +
+          R`<p>Segona vegada, a la integral que queda ($u = ${f2}$):</p>` + $$(R`\int ${E}${f2}\,dx = ${sumTeX([term(A1, E + f2), term(BA.mul(-sg), 'I')])}`) +
+          R`<p>Substituint, torna a aparèixer $I$ a la dreta:</p>` + $$(R`I = ${sumTeX([term(A1, E + f1), term(BA2.mul(sg), E + f2), term(B2A2.neg(), 'I')])}`) +
+          R`<p>Passem $${frTeX(B2A2)}I$ a l'esquerra: $\left(1 + ${frTeX(B2A2)}\right)I = ${frTeX(F(d, a * a))}\,I$, i dividim:</p>` + $$(R`I = ${primTeX}`);
+      }
     } else {
       // x·arctan x  o  arctan x
       const which = o.which || pick(rng, ['xatan', 'atan']);
@@ -420,12 +525,14 @@
           $$(R`\int x\arctan x\,dx = \frac{x^{2}}{2}\arctan x - \frac12\int\frac{x^{2}}{1+x^{2}}dx`) +
           R`<p>i $\frac{x^{2}}{1+x^{2}} = 1 - \frac{1}{1+x^{2}}$, que integra a $x - \arctan x$.</p>`;
         if (definite) { lim = [0, 1]; defTeX = R`\frac{\pi}{4} - \frac{1}{2}`; defVal = '(pi/4 - 1/2)'; }
+        evalV = R`<p>Valors que calen: $\arctan 1 = \frac{\pi}{4}$ i $\arctan 0 = 0$.</p>`;
       } else {
         integrand = R`\arctan x`; fEx = 'arctan(x)';
         primTeX = R`x\arctan x - \frac12\ln(1+x^{2}) + C`;
         primEx = 'x*arctan(x) - ln(1+x^2)/2';
         steps = R`<p>Per parts amb $u = \arctan x$, $dv = dx$: $\int \arctan x\,dx = x\arctan x - \int \frac{x}{1+x^{2}}dx$, i l'última és un logaritme (el numerador és mitja derivada del denominador).</p>`;
         if (definite) { lim = [0, 1]; defTeX = R`\frac{\pi}{4} - \frac{\ln 2}{2}`; defVal = '(pi/4 - ln(2)/2)'; }
+        evalV = R`<p>Valors que calen: $\arctan 1 = \frac{\pi}{4}$, $\arctan 0 = 0$ i $\ln 1 = 0$.</p>`;
       }
     }
     if (definite && lim && defTeX) {
@@ -434,14 +541,18 @@
         title: 'Integral per parts',
         fields: [fld.num(R`$\int = $`, defVal, { wide: true, test: { kind: 'quad', f: fEx, a: lim[0] === 'e' ? 'e' : String(lim[0]).replace('\\pi', 'pi'), b: String(lim[1]).replace('\\pi', 'pi') } })],
         sol: steps + R`<p>Una primitiva és $${primTeX.replace(' + C', '')}$. Per Barrow:</p>` +
-          $$(R`\int_{${lim[0]}}^{${lim[1]}} ${integrand}\,dx = \Big[\,\cdots\Big]_{${lim[0]}}^{${lim[1]}} = ${defTeX} \approx ${CG.val(defVal).toFixed(4)}`)
+          $$(R`\int_{${lim[0]}}^{${lim[1]}} ${integrand}\,dx = \Big[\,\cdots\Big]_{${lim[0]}}^{${lim[1]}} = ${defTeX} \approx ${CG.val(defVal).toFixed(4)}`),
+        solV: (stepsV || steps + $$(R`\int ${integrand}\,dx = ${primTeX}`)) +
+          R`<p>Per Barrow, $\int_{${lim[0]}}^{${lim[1]}} = G(${lim[1]}) - G(${lim[0]})$ amb la primitiva $G$ d'abans.</p>` + evalV +
+          $$(R`\int_{${lim[0]}}^{${lim[1]}} ${integrand}\,dx = \Big[${primTeX.replace(' + C', '')}\Big]_{${lim[0]}}^{${lim[1]}} = ${defTeX} \approx ${CG.val(defVal).toFixed(4)}`)
       };
     }
     return {
       q: R`Calculeu $\displaystyle\int ${integrand}\,dx$.`,
       title: 'Integral per parts',
       fields: [fld.prim(R`$\int = $`, primEx, iv, { test: { kind: 'deriv', f: fEx } })],
-      sol: steps + $$(R`\int ${integrand}\,dx = ${primTeX}`) + R`<p class="muted">Comprova-ho derivant: ha de sortir l'integrand.</p>`
+      sol: steps + $$(R`\int ${integrand}\,dx = ${primTeX}`) + R`<p class="muted">Comprova-ho derivant: ha de sortir l'integrand.</p>`,
+      solV: stepsV ? stepsV + R`<p class="muted">Comprova-ho derivant: ha de sortir l'integrand.</p>` : undefined
     };
   }
 
@@ -719,7 +830,14 @@
       R`<p>és a dir $A_f = ${p.I === '1' ? 'k' : R`k\cdot ` + (isF(p.I) || /[-+]/.test(p.I) ? '(' + p.I + ')' : p.I)}$, i</p>` +
       $$(R`A_g = \int_0^1 ${g.tex}\,dx = ${g.how}`) +
       $$(R`A_f = A_g \iff k = ${kTeX} \approx ${CG.val('(' + g.ex + ')/(' + p.ex + ')').toFixed(4)}`);
-    return { q, title: 'Àrea amb paràmetre', fields: [fld.num('$k =$', '(' + g.ex + ')/(' + p.ex + ')', { wide: true, test: { kind: 'ratio', f: g.fx, g: p.fx } })], sol };
+    const IpP = isF(p.I) || /[-+]/.test(p.I) ? '(' + p.I + ')' : p.I;
+    const solV = R`<p>Totes dues funcions són positives a $[0, 1]$ (si $k > 0$), així que cada àrea és directament la seva integral. La $k$ és una constant: surt fora de la integral.</p>` +
+      $$(R`A_f = k\int_0^1 ${p.tex}\,dx, \qquad \int_0^1 ${p.tex}\,dx = ${p.how}`) +
+      R`<p>és a dir, $A_f = ${p.I === '1' ? 'k' : R`k\cdot ` + IpP}$. L'altra àrea no depèn de $k$:</p>` +
+      $$(R`A_g = \int_0^1 ${g.tex}\,dx = ${g.how}`) +
+      R`<p>Igualem i aïllem $k$:</p>` +
+      $$(R`${p.I === '1' ? 'k' : R`k\cdot ` + IpP} = ${g.I} \iff k = ${kTeX} \approx ${CG.val('(' + g.ex + ')/(' + p.ex + ')').toFixed(4)}`);
+    return { q, title: 'Àrea amb paràmetre', fields: [fld.num('$k =$', '(' + g.ex + ')/(' + p.ex + ')', { wide: true, test: { kind: 'ratio', f: g.fx, g: p.fx } })], sol, solV };
   }
 
   function areaTrig(rng, o) {
@@ -762,7 +880,7 @@
     o = o || {};
     const axis = o.axis || (rng.chance(0.55) ? 'ox' : 'oy');
     const kind = o.kind || (axis === 'ox' ? pick(rng, ['xexp', 'poly', 'sqrt', 'sin', 'exp', 'inv', 'washer']) : pick(rng, ['sin', 'cos', 'poly', 'gauss', 'exp']));
-    let q, sol, ans, ansTeX, fT, lim, tf, ta = '0', tb = '1', tg = null;
+    let q, sol, ans, ansTeX, fT, lim, tf, ta = '0', tb = '1', tg = null, solV;
     if (axis === 'ox') {
       const intro = (f, a, b) => R`La figura limitada per la corba $y = ${f}$, l'eix $OX$ i les rectes $x = ${a}$ i $x = ${b}$ gira al voltant de l'eix $OX$. Calculeu el volum del cos de revolució generat.`;
       if (kind === 'xexp') {
@@ -824,6 +942,14 @@
           ? R`\int_0^{${b}} x\sin(${arg})dx = \Big[-\frac{x\cos(${arg})}{${a}} + \frac{\sin(${arg})}{${a * a}}\Big]_0^{${b}} = \frac{\pi}{${a * a}}`
           : R`\int_0^{${b}} x\cos(${arg})dx = \Big[\frac{x\sin(${arg})}{${a}} + \frac{\cos(${arg})}{${a * a}}\Big]_0^{${b}} = \frac{\pi}{${2 * a * a}} - \frac{1}{${a * a}}`;
         sol = $$(R`V = 2\pi\int_0^{${b}} x\,f(x)\,dx`) + R`<p>Per parts ($u = x$):</p>` + $$(inner) + $$(R`V = ${ansTeX} \approx ${CG.val(ans).toFixed(4)}`);
+        {
+          const c2 = F(2, a * a), cpi = F(1, a * a);
+          const nice = kind === 'sin' ? (c2.d === 1 ? (c2.n === 1 ? '' : c2.n) + R`\pi^{2}` : R`\frac{${c2.n === 1 ? '' : c2.n}\pi^{2}}{${c2.d}}`) : ansTeX;
+          const innerVal = kind === 'sin' ? R`\frac{\pi}{${a * a}}` : R`\left(\frac{\pi}{${2 * a * a}} - \frac{1}{${a * a}}\right)`;
+          solV = $$(R`V = 2\pi\int_0^{${b}} x\,f(x)\,dx`) + R`<p>Per parts, amb $u = x$ (que es simplifica en derivar) i $dv = ${fT}\,dx$:</p>` + $$(inner) +
+            R`<p>(${kind === 'sin' ? R`a $x = ${b}$: $\cos(${a === 1 ? '' : a}x) = \cos\pi = -1$ i $\sin\pi = 0$` : R`a $x = ${b}$: $\sin = 1$, $\cos = 0$; a $x = 0$: $\cos 0 = 1$`}). Multiplicant per $2\pi$:</p>` +
+            $$(R`V = 2\pi\cdot ${innerVal} = ${nice} \approx ${CG.val(ans).toFixed(4)}`);
+        }
       } else if (kind === 'poly') {
         const r = rng.int(1, 2);
         const f = [F(0), F(r), F(-1)];
@@ -844,9 +970,11 @@
         q = intro(fT, 0, 1);
         sol = $$(R`V = 2\pi\int_0^1 xe^{x}dx = 2\pi\Big[(x - 1)e^{x}\Big]_0^1 = 2\pi(0 + 1) = 2\pi`);
       }
-      sol = R`<p>Gir al voltant de l'eix vertical: mètode de les <strong>capes cilíndriques</strong>. Una franja vertical a distància $x$ de l'eix, d'alçada $f(x)$ i gruix $dx$, genera un cilindre de volum $2\pi x f(x)\,dx$.</p>` + sol;
+      const capes = R`<p>Gir al voltant de l'eix vertical: mètode de les <strong>capes cilíndriques</strong>. Una franja vertical a distància $x$ de l'eix, d'alçada $f(x)$ i gruix $dx$, genera un cilindre de volum $2\pi x f(x)\,dx$.</p>`;
+      sol = capes + sol;
+      if (solV) solV = capes + solV;
     }
-    return { q, title: axis === 'ox' ? 'Volum de revolució (eix OX)' : 'Volum de revolució (eix vertical)', fields: [fld.num('Volum =', ans, { wide: true, test: { kind: axis === 'ox' ? 'volx' : 'voly', f: tf, g: tg, a: ta, b: tb } })], sol };
+    return { q, title: axis === 'ox' ? 'Volum de revolució (eix OX)' : 'Volum de revolució (eix vertical)', fields: [fld.num('Volum =', ans, { wide: true, test: { kind: axis === 'ox' ? 'volx' : 'voly', f: tf, g: tg, a: ta, b: tb } })], sol, solV };
   }
 
   /* =====================================================================

@@ -8,7 +8,7 @@
   const R = String.raw;
   const F = global.F;
   const CG = global.CG;
-  const { frTeX, coefTeX, term, sumTeX, P } = CG;
+  const { frTeX, coefTeX, term, sumTeX, P, $$ } = CG;
   const pick = (rng, arr) => arr[rng.int(0, arr.length - 1)];
   const NONE = 'Cap de les anteriors és correcta';
   const m$ = s => '$' + s + '$';
@@ -34,10 +34,9 @@
       answer = opts.indexOf(correct);
     }
     opts.push(NONE);
-    return {
-      topic, q, options: opts, answer,
-      sol: (noneCorrect ? R`<p><strong>Atenció:</strong> la resposta correcta, $${correct.replace(/^\$|\$$/g, '')}$, no és entre les opcions, així que la bona és «${NONE}».</p>` : '') + sol
-    };
+    const pre = noneCorrect ? R`<p><strong>Atenció:</strong> la resposta correcta, $${correct.replace(/^\$|\$$/g, '')}$, no és entre les opcions, així que la bona és «${NONE}».</p>` : '';
+    // solV: explicació ampliada per a pantalla (sol és canònic: entra a l'empremta dels codis)
+    return Object.assign({ topic, q, options: opts, answer, sol: pre + sol }, o.solV ? { solV: pre + tidy(o.solV) } : {});
   }
 
   const T = {};
@@ -134,7 +133,8 @@
     const den = c.den;
     const q = R`Per calcular la primitiva de $f(x) = \frac{${num}}{${den}}$ es descompon $f$ en fraccions simples de la manera:`;
     return build(rng, 'Fraccions simples', q, m$('f(x) = ' + c.ok), c.bad.map(b => m$('f(x) = ' + b)),
-      R`<p>Primer factoritzem del tot el denominador: $${c.why}$. Cada factor lineal $(x - a)^{k}$ aporta $\frac{A_1}{x - a} + \cdots + \frac{A_k}{(x - a)^{k}}$ i cada quadràtic irreductible aporta $\frac{Bx + C}{x^{2} + px + q}$.</p>`);
+      R`<p>Primer factoritzem del tot el denominador: $${c.why}$. Cada factor lineal $(x - a)^{k}$ aporta $\frac{A_1}{x - a} + \cdots + \frac{A_k}{(x - a)^{k}}$ i cada quadràtic irreductible aporta $\frac{Bx + C}{x^{2} + px + q}$.</p>`,
+      { solV: R`<p><strong>1. Factoritza del tot el denominador:</strong> $${c.why}$.</p><p><strong>2. Aplica la regla a cada factor:</strong> un factor lineal $(x - a)^{k}$ aporta $k$ fraccions, $\frac{A_1}{x - a} + \cdots + \frac{A_k}{(x - a)^{k}}$ (totes les potències fins a $k$); un quadràtic irreductible aporta $\frac{Bx + C}{x^{2} + px + q}$ (numerador de grau 1, no una constant).</p><p>Per tant:</p>` + $$(R`f(x) = ${c.ok}`) + R`<p class="muted">El numerador ($${num}$) no canvia la forma de la descomposició: només els valors de les constants.</p>` });
   };
 
   T.sinCosSub = rng => {
@@ -220,11 +220,14 @@
 
   T.charGeneral = rng => {
     const kind = pick(rng, ['real', 'double', 'complex']);
-    let eq, ok, bad;
-    if (kind === 'real') { const a = rng.int(1, 3), bb = -rng.int(1, 2); eq = sumTeX([term(1, "y''"), term(-(a + bb), "y'"), term(a * bb, 'y')]); ok = R`C_1e^{${a === 1 ? '' : a}x} + C_2e^{${bb === -1 ? '-' : bb}x}`; bad = [R`C_1e^{${-a}x} + C_2e^{${-bb === 1 ? '' : -bb}x}`, R`(C_1 + C_2x)e^{${a === 1 ? '' : a}x}`, R`C_1\cos(${a === 1 ? '' : a}x) + C_2\sin(${-bb === 1 ? '' : -bb}x)`, R`C_1e^{${a === 1 ? '' : a}x}`]; }
-    else if (kind === 'double') { const a = rng.nonZero(-2, 2); eq = sumTeX([term(1, "y''"), term(-2 * a, "y'"), term(a * a, 'y')]); const e = coefTeX(F(a)) + 'x'; ok = R`(C_1 + C_2x)e^{${e}}`; bad = [R`C_1e^{${e}} + C_2e^{${e}}`, R`(C_1 + C_2x)e^{${coefTeX(F(-a))}x}`, R`C_1e^{${e}} + C_2e^{${coefTeX(F(-a))}x}`, R`C_1\cos(${Math.abs(a) === 1 ? '' : Math.abs(a)}x) + C_2\sin(${Math.abs(a) === 1 ? '' : Math.abs(a)}x)`]; }
-    else { const al = rng.int(1, 2), be = rng.int(1, 3); eq = sumTeX([term(1, "y''"), term(-2 * al, "y'"), term(al * al + be * be, 'y')]); const arg = (be === 1 ? '' : be) + 'x'; ok = R`e^{${al === 1 ? '' : al}x}\left(C_1\cos(${arg}) + C_2\sin(${arg})\right)`; bad = [R`e^{${be === 1 ? '' : be}x}\left(C_1\cos(${al === 1 ? '' : al}x) + C_2\sin(${al === 1 ? '' : al}x)\right)`, R`C_1e^{${al === 1 ? '' : al}x} + C_2e^{${be === 1 ? '' : be}x}`, R`e^{-${al === 1 ? '' : al}x}\left(C_1\cos(${arg}) + C_2\sin(${arg})\right)`, R`C_1\cos(${arg}) + C_2\sin(${arg})`]; }
-    return build(rng, 'EDO 2n ordre', R`La solució general de $${eq} = 0$ és:`, m$('y = ' + ok), bad.map(b => m$('y = ' + b)), R`<p>Resolem el polinomi característic i apliquem la regla: arrels reals diferents → $e^{r_1x}, e^{r_2x}$; doble → $e^{rx}, xe^{rx}$; complexes $\alpha \pm \beta i$ → $e^{\alpha x}\cos\beta x, e^{\alpha x}\sin\beta x$.</p>`);
+    let eq, ok, bad, why = '';
+    const rr = v => (v > 0 ? 'r - ' + v : v < 0 ? 'r + ' + (-v) : 'r');
+    if (kind === 'real') { const a = rng.int(1, 3), bb = -rng.int(1, 2); eq = sumTeX([term(1, "y''"), term(-(a + bb), "y'"), term(a * bb, 'y')]); ok = R`C_1e^{${a === 1 ? '' : a}x} + C_2e^{${bb === -1 ? '-' : bb}x}`; bad = [R`C_1e^{${-a}x} + C_2e^{${-bb === 1 ? '' : -bb}x}`, R`(C_1 + C_2x)e^{${a === 1 ? '' : a}x}`, R`C_1\cos(${a === 1 ? '' : a}x) + C_2\sin(${-bb === 1 ? '' : -bb}x)`, R`C_1e^{${a === 1 ? '' : a}x}`]; why = R`Factoritza: $${sumTeX([term(1, 'r^{2}'), term(-(a + bb), 'r'), term(a * bb, '')])} = (${rr(a)})(${rr(bb)})$. Arrels <strong>reals diferents</strong>: $r_1 = ${a}$, $r_2 = ${bb}$. Cada arrel dona una exponencial $e^{rx}$.`; }
+    else if (kind === 'double') { const a = rng.nonZero(-2, 2); eq = sumTeX([term(1, "y''"), term(-2 * a, "y'"), term(a * a, 'y')]); const e = coefTeX(F(a)) + 'x'; ok = R`(C_1 + C_2x)e^{${e}}`; bad = [R`C_1e^{${e}} + C_2e^{${e}}`, R`(C_1 + C_2x)e^{${coefTeX(F(-a))}x}`, R`C_1e^{${e}} + C_2e^{${coefTeX(F(-a))}x}`, R`C_1\cos(${Math.abs(a) === 1 ? '' : Math.abs(a)}x) + C_2\sin(${Math.abs(a) === 1 ? '' : Math.abs(a)}x)`]; why = R`És un quadrat perfecte: $${sumTeX([term(1, 'r^{2}'), term(-2 * a, 'r'), term(a * a, '')])} = (${rr(a)})^{2}$. Arrel <strong>doble</strong> $r = ${a}$: la primera solució és $e^{${e}}$ i la segona s'obté multiplicant per $x$. (Posar $C_1e^{${e}} + C_2e^{${e}}$ no serveix: és una sola funció.)`; }
+    else { const al = rng.int(1, 2), be = rng.int(1, 3); eq = sumTeX([term(1, "y''"), term(-2 * al, "y'"), term(al * al + be * be, 'y')]); const arg = (be === 1 ? '' : be) + 'x'; ok = R`e^{${al === 1 ? '' : al}x}\left(C_1\cos(${arg}) + C_2\sin(${arg})\right)`; bad = [R`e^{${be === 1 ? '' : be}x}\left(C_1\cos(${al === 1 ? '' : al}x) + C_2\sin(${al === 1 ? '' : al}x)\right)`, R`C_1e^{${al === 1 ? '' : al}x} + C_2e^{${be === 1 ? '' : be}x}`, R`e^{-${al === 1 ? '' : al}x}\left(C_1\cos(${arg}) + C_2\sin(${arg})\right)`, R`C_1\cos(${arg}) + C_2\sin(${arg})`]; why = R`Fórmula de segon grau: $r = \frac{${2 * al} \pm \sqrt{${4 * al * al} - ${4 * (al * al + be * be)}}}{2} = \frac{${2 * al} \pm \sqrt{-${4 * be * be}}}{2} = ${al} \pm ${be === 1 ? '' : be}i$. Arrels <strong>complexes</strong> $\alpha \pm \beta i$ amb $\alpha = ${al}$ (va a l'exponencial) i $\beta = ${be}$ (va dins del sinus i el cosinus).`; }
+    return build(rng, 'EDO 2n ordre', R`La solució general de $${eq} = 0$ és:`, m$('y = ' + ok), bad.map(b => m$('y = ' + b)), R`<p>Resolem el polinomi característic i apliquem la regla: arrels reals diferents → $e^{r_1x}, e^{r_2x}$; doble → $e^{rx}, xe^{rx}$; complexes $\alpha \pm \beta i$ → $e^{\alpha x}\cos\beta x, e^{\alpha x}\sin\beta x$.</p>`,
+      { solV: R`<p>Canviem $y'' \to r^{2}$, $y' \to r$, $y \to 1$ i resolem el polinomi característic.</p><p>${why}</p>` + $$(R`y = ${ok}`) +
+        R`<p class="muted">Regla: arrels reals diferents → $C_1e^{r_1x} + C_2e^{r_2x}$; doble → $(C_1 + C_2x)e^{rx}$; complexes $\alpha \pm \beta i$ → $e^{\alpha x}(C_1\cos\beta x + C_2\sin\beta x)$.</p>` });
   };
 
   const TOPIC_OF = { decay: 'edo', areaCubic: 'int', odeFromSol: 'edo', ftcPow: 'int', ansatz: 'edo', pfShape: 'int', sinCosSub: 'int', particularExp: 'edo', genSep: 'edo', defParts: 'int', ivpValue: 'edo', ftcLower: 'int', intFactor: 'edo', volume: 'int', charGeneral: 'edo' };

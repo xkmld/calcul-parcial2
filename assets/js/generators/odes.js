@@ -41,6 +41,9 @@
     o = o || {};
     const kind = o.kind || pick(rng, ['py', 'py', 'py2', 'yy', 'frac', 'diffy']);
     let q, eqTeX, residual, genTeX, genEx, ivp, ivpTeX, ivpEx, sol, iv = [0.1, 1.2], x0 = 0, y0;
+    // explicacions ampliades (només pantalla): pas per trobar la constant i, si cal, solució general retocada
+    let cStepV = '', solGV = null;
+    const pm = (v, n) => (n > 0 ? v + ' + ' + n : n < 0 ? v + ' - ' + (-n) : String(v));
     if (kind === 'py') {
       const p = pFun(rng, o);
       y0 = o.y0 || pick(rng, [1, 2, 3, -1, 5]);
@@ -51,6 +54,7 @@
       sol = R`<p>Separem: $\frac{dy}{y} = ${p.tex}\,dx$ (si $y \ne 0$). Integrem els dos costats:</p>` +
         $$(R`\ln|y| = ${p.Ptex} + c \;\Rightarrow\; |y| = e^{c}e^{${p.Ptex}} \;\Rightarrow\; ${genTeX}`) +
         R`<p>(amb $C = \pm e^{c}$; $C = 0$ recupera la solució $y = 0$ que havíem perdut en dividir).</p>`;
+      cStepV = R`<p>A $x = 0$ l'exponent val $0$, així que $y(0) = C\,e^{0} = C$. Per tant $C = ${y0}$.</p>`;
     } else if (kind === 'py2') {
       const m = o.m !== undefined ? o.m : rng.int(0, 3);
       const k = o.k || pick(rng, [1, -1, 2, -2, 3]);
@@ -69,6 +73,7 @@
       sol = R`<p>Separem: $\frac{dy}{y^{2}} = ${coefTeX(c)}${m === 0 ? '' : m === 1 ? 'x' : 'x^{' + m + '}'}\,dx$. Integrem:</p>` +
         $$(R`-\frac{1}{y} = ${coefTeX(F(k))}${xm1} - C \;\Rightarrow\; ${genTeX}`) +
         R`<p>(i també la solució constant $y = 0$, que s'ha perdut en dividir per $y^{2}$).</p>`;
+      cStepV = R`<p>A $x = 0$: $y(0) = \frac{1}{C} = ${frTeX(y0)}$, així que $C = ${frTeX(inv)}$.</p>`;
     } else if (kind === 'yy') {
       const g = o.g || pick(rng, ['x', 'x2', 'cos', 'expfrac']);
       y0 = o.y0 || pick(rng, [1, 2, 3]);
@@ -88,6 +93,7 @@
       iv = [0.1, 1.3];
       sol = R`<p>Separem: $y\,dy = ${gTeX}\,dx$. Integrem:</p>` + $$(R`\frac{y^{2}}{2} = ${Gtex} + c \;\Rightarrow\; ${genTeX}`) +
         R`<p>(amb $C = 2c$). El signe el fixa la condició inicial.</p>`;
+      cStepV = R`<p>Com que $y(0) = ${y0} > 0$, ens quedem amb l'arrel <strong>positiva</strong>. Elevant al quadrat a $x = 0$: $${y0 * y0} = ${g === 'expfrac' ? R`2\ln 2` : '0'} + C$, així que $C = ${g === 'expfrac' ? y0 * y0 + R` - 2\ln 2` : cst}$.</p>`;
     } else if (kind === 'frac') {
       // y' = s(y + a)/(x + b)
       const a = o.a !== undefined ? o.a : rng.int(-2, 2), b = o.b !== undefined ? o.b : rng.int(-1, 2);
@@ -108,6 +114,12 @@
       sol = R`<p>És de variables separades: $\frac{dy}{${yA}} = ${s > 0 ? '' : '-'}\frac{dx}{${xB}}$. Integrem:</p>` +
         $$(R`\ln|${yA}| = ${s > 0 ? '' : '-'}\ln|${xB}| + c \;\Rightarrow\; ${yA} = ${s > 0 ? R`C(${xB})` : R`\frac{C}{${xB}}`}`) +
         R`<p>és a dir, $${genTeX}$ (amb $C = \pm e^{c}$, i $C = 0$ dona la solució constant).</p>`;
+      // «C(x)» es llegeix com una funció de x: a pantalla escrivim C·x
+      if (xB === 'x') solGV = sol.split('C(x)').join('Cx');
+      cStepV = (s > 0
+        ? R`<p>A $x = ${x0}$: $${pm(y0, a)} = C\cdot(${pm(x0, b)})$, així que $C = ${frTeX(Cv)}$.</p>`
+        : R`<p>A $x = ${x0}$: $${pm(y0, a)} = \frac{C}{${pm(x0, b)}}$, així que $C = ${frTeX(Cv)}$.</p>`) +
+        (Cv.isZero() ? R`<p>Surt $C = 0$: la solució és la constant $y = ${-a}$. És una <strong>solució d'equilibri</strong> (fa zero el terme $${yA}$), i la condició inicial hi cau just a sobre.</p>` : '');
     } else {
       // y' = (y − a)(y − b)
       let a = o.a !== undefined ? o.a : rng.int(-1, 2), b = o.b !== undefined ? o.b : a - pick(rng, [1, 2]);
@@ -132,22 +144,33 @@
         $$(R`\frac{1}{${fac(a)}${fac(b)}} = \frac{1}{${a - b}}\left(\frac{1}{${fac(a).replace(/^\(|\)$/g, '')}} - \frac{1}{${fac(b).replace(/^\(|\)$/g, '')}}\right)`) +
         $$(R`\frac{1}{${a - b}}\ln\left|\frac{${fac(a).replace(/^\(|\)$/g, '')}}{${fac(b).replace(/^\(|\)$/g, '')}}\right| = x + c \;\Rightarrow\; ${genTeX}`) +
         R`<p>Amb $y(0) = ${y0}$: $K = \frac{${y0} - (${b})}{${y0} - (${a})} = ${frTeX(K)}$. Aïllant $y$:</p>`;
+      {
+        const yb = fac(b).replace(/^\(|\)$/g, ''), ya = fac(a).replace(/^\(|\)$/g, '');
+        solGV = R`<p>Separem: $\frac{dy}{${fac(a)}${fac(b)}} = dx$ (si $y \ne ${a}$ i $y \ne ${b}$, que són les dues solucions d'equilibri). Descomponem en fraccions simples:</p>` +
+          $$(R`\frac{1}{${fac(a)}${fac(b)}} = ${coefTeX(F(1, a - b))}\left(\frac{1}{${ya}} - \frac{1}{${yb}}\right)`) +
+          R`<p>Integrant les dues bandes:</p>` +
+          $$(R`${coefTeX(F(1, a - b))}\ln\left|\frac{${ya}}{${yb}}\right| = x + c \;\Rightarrow\; ${genTeX}`) +
+          R`<p>(hem girat la fracció i passat la constant a $K$). A $x = 0$: $K = \frac{${pm(y0, -b)}}{${pm(y0, -a)}} = ${frTeX(K)}$.</p>` +
+          R`<p>Aïllem $y$: $${yb} = K${E}(${ya})$, és a dir, $y\left(1 - K${E}\right) = ${sumTeX([term(b, ''), term(-a, 'K' + E)])}$:</p>`;
+      }
       x0 = 0;
     }
     if (ivpTeX === undefined) ivpTeX = '';
     const condTeX = R`y(${x0}) = ${frTeX(F(y0))}`;
     const pieces = [];
     if (genEx && o.askGeneral !== false) {
-      pieces.push({ q: R`Trobeu la solució general de l'equació diferencial $${eqTeX}$.`, title: 'Solució general', fields: [fld.ode('$y(x) =$', residual, 1, iv, { answer: genEx })], sol });
+      pieces.push({ q: R`Trobeu la solució general de l'equació diferencial $${eqTeX}$.`, title: 'Solució general', fields: [fld.ode('$y(x) =$', residual, 1, iv, { answer: genEx })], sol, solV: solGV || undefined });
       pieces.push({
         q: R`Trobeu la solució que compleix $${condTeX}$.`, title: 'Problema de valor inicial', fields: [fld.fx('$y(x) =$', ivpEx, iv, { test: { kind: 'ivp', residual, x0, y0: F(y0).toNumber() } })],
-        sol: R`<p>Imposem $${condTeX}$ a la solució general i aïllem la constant:</p>` + $$(ivpTeX) + R`<p class="muted">Comprova: $y(${x0}) = ${frTeX(F(y0))}$ i substituint a l'equació es compleix.</p>`
+        sol: R`<p>Imposem $${condTeX}$ a la solució general i aïllem la constant:</p>` + $$(ivpTeX) + R`<p class="muted">Comprova: $y(${x0}) = ${frTeX(F(y0))}$ i substituint a l'equació es compleix.</p>`,
+        solV: R`<p>Imposem $${condTeX}$ a la solució general per trobar la constant.</p>` + cStepV + $$(ivpTeX) + R`<p class="muted">Comprova: $y(${x0}) = ${frTeX(F(y0))}$ i substituint a l'equació es compleix.</p>`
       });
     } else {
       pieces.push({
         q: R`Trobeu la solució de l'equació diferencial $${eqTeX}$ que compleix $${condTeX}$.`, title: 'Separables amb condició inicial',
         fields: [fld.fx('$y(x) =$', ivpEx, iv, { test: { kind: 'ivp', residual, x0, y0: F(y0).toNumber() } })],
-        sol: sol + $$(ivpTeX)
+        sol: sol + $$(ivpTeX),
+        solV: (solGV || sol) + cStepV + $$(ivpTeX)
       });
     }
     return pieces;
@@ -160,11 +183,12 @@
     o = o || {};
     const kind = o.kind || pick(rng, ['const', 'const', 'overx', 'overx', 'lambda', 'gauss', 'shift']);
     let eqTeX, residual, muTeX, muEx, genTeX, genEx, steps, iv = [0.4, 2.2], x0 = 0, y0, ivpTeX, ivpEx, Cval;
+    let stepsV = null, cStepV = '';
     if (kind === 'const') {
       // y' + a y = q(x)
       const a = o.a || pick(rng, [1, 2, -1, 3, -2]);
       const qk = o.q || pick(rng, ['poly', 'exp', 'exp', 'trig']);
-      let qTeX, qEx, ypTeX, ypEx, yp0, why;
+      let qTeX, qEx, ypTeX, ypEx, yp0, why, whyV;
       if (qk === 'poly') {
         const qp = o.qp ? o.qp.map(fr) : (rng.chance(0.5) ? [F(rng.int(-3, 3)), F(rng.nonZero(-2, 3))] : [F(0), F(0), F(rng.pick([1, 2, -1]))]);
         // y_p polinomi: y_p' + a y_p = q
@@ -174,6 +198,15 @@
         const c = solve(M, rhs);
         qTeX = P.tex(qp); qEx = P.ex(qp); ypTeX = P.tex(c); ypEx = P.ex(c); yp0 = c[0];
         why = R`busquem $y_p$ polinomi del mateix grau: $y_p = ${d === 1 ? 'Ax + B' : 'Ax^{2} + Bx + C'}$ i igualem coeficients`;
+        {
+          const nm = j => 'ABC'[d - j];
+          const lines = [];
+          for (let r = d; r >= 0; r--) {
+            lines.push(R`${r === 0 ? 'terme independent' : R`$${r === 1 ? 'x' : 'x^{' + r + '}'}$`}: $${sumTeX([term(a, nm(r)), r + 1 <= d ? term(r + 1, nm(r + 1)) : null].filter(Boolean))} = ${frTeX(fr(qp[r] || 0))}$ $\Rightarrow$ $${nm(r)} = ${frTeX(c[r])}$`);
+          }
+          whyV = R`provem un polinomi del mateix grau que el terme de la dreta, $y_p = ${d === 1 ? 'Ax + B' : 'Ax^{2} + Bx + C'}$. Llavors $y_p' = ${d === 1 ? 'A' : '2Ax + B'}$ i, substituint a $y_p' ${a < 0 ? '-' : '+'} ${Math.abs(a) === 1 ? '' : Math.abs(a)}y_p = ${qTeX}$, igualem coeficients (de la potència més alta cap avall):<ul>` +
+            lines.map(l => '<li>' + l + '</li>').join('') + R`</ul>Per tant $y_p = ${ypTeX}$.`;
+        }
       } else if (qk === 'exp') {
         let m = o.m || pick(rng, [1, 2, -1, 3]);
         if (m === -a) m = m + 1 || 2;
@@ -182,6 +215,7 @@
         qTeX = (k === 1 ? '' : k === -1 ? '-' : k) + expTeX(m); qEx = k + '*' + expEx(m);
         ypTeX = coefTeX(A) + expTeX(m); ypEx = frEx(A) + '*' + expEx(m); yp0 = A;
         why = R`provem $y_p = A${expTeX(m)}$: $(${m} ${a < 0 ? '-' : '+'} ${Math.abs(a)})A = ${k}$, $A = ${frTeX(A)}$`;
+        whyV = R`provem $y_p = A${expTeX(m)}$ (mateixa exponencial que a la dreta). Com que $y_p' = ${coefTeX(F(m))}A${expTeX(m)}$, substituint queda $${sumTeX([term(m, 'A'), term(a, 'A')])}${expTeX(m)} = ${qTeX}$, és a dir, $${m + a}A = ${k}$ i $A = ${frTeX(A)}$. Per tant $y_p = ${ypTeX}$.`;
       } else {
         const w = o.w || pick(rng, [1, 2]);
         const k = o.k || pick(rng, [1, 2, 5]) * (a * a + w * w) / (a * a + w * w);
@@ -191,6 +225,9 @@
         qTeX = (k === 1 ? '' : k) + R`\cos(${arg})`; qEx = k + '*cos(' + w + '*x)';
         ypTeX = sumTeX([term(A, R`\cos(${arg})`), term(B, R`\sin(${arg})`)]); ypEx = frEx(A) + '*cos(' + w + '*x) + ' + frEx(B) + '*sin(' + w + '*x)'; yp0 = A;
         why = R`provem $y_p = A\cos(${arg}) + B\sin(${arg})$ i igualem coeficients de cosinus i sinus`;
+        whyV = R`provem $y_p = A\cos(${arg}) + B\sin(${arg})$ (calen <strong>tots dos</strong>, encara que a la dreta només hi hagi cosinus). Llavors $y_p' = ${coefTeX(F(-w))}A\sin(${arg}) + ${coefTeX(F(w))}B\cos(${arg})$ i, substituint i agrupant:` +
+          $$(R`\begin{cases} \cos(${arg}):\ ${sumTeX([term(a, 'A'), term(w, 'B')])} = ${k} \\ \sin(${arg}):\ ${sumTeX([term(-w, 'A'), term(a, 'B')])} = 0 \end{cases} \;\Rightarrow\; A = ${frTeX(A)},\ B = ${frTeX(B)}`) +
+          R`Per tant $y_p = ${ypTeX}$.`;
       }
       eqTeX = R`y' ${a < 0 ? '-' : '+'} ${Math.abs(a) === 1 ? '' : Math.abs(a)}y = ${qTeX}`;
       residual = 'yp + ' + a + '*y - (' + qEx + ')';
@@ -202,6 +239,11 @@
       ivpTeX = R`y = ${sumTeX([term(Cval, expTeX(-a))])} ${ypTeX.startsWith('-') ? '' : '+ '}${ypTeX}`.replace(/^y = 0 \+ /, 'y = ').replace(/^y = 0 /, 'y = ');
       ivpEx = frEx(Cval) + '*' + expEx(-a) + ' + ' + ypEx;
       steps = R`<p>Coeficients constants: la solució de l'homogènia és $y_h = C${expTeX(-a)}$; per a la particular, ${why}. També es pot fer amb el factor integrant $\mu = ${muTeX}$.</p>`;
+      stepsV = R`<p>Té coeficients constants, així que la solució és $y = y_h + y_p$.</p><ul>` +
+        R`<li><strong>Homogènia</strong> $y' ${a < 0 ? '-' : '+'} ${Math.abs(a) === 1 ? '' : Math.abs(a)}y = 0$: és separable, $\frac{dy}{y} = ${coefTeX(F(-a))}\,dx$, i surt $y_h = C${expTeX(-a)}$.</li>` +
+        R`<li><strong>Particular</strong>: ${whyV}</li></ul>` +
+        R`<p class="muted">També es pot fer amb el factor integrant $\mu = ${muTeX}$: $(\mu y)' = \mu q$. Surt el mateix.</p>`;
+      cStepV = R`<p>A $x = 0$: $y(0) = C + y_p(0) = C ${yp0.n < 0 ? '-' : '+'} ${frTeX(yp0.abs())} = ${y0}$, així que $C = ${frTeX(Cval)}$.</p>`;
       iv = [0.1, 1.6];
     } else if (kind === 'overx') {
       // y' + (k/x) y = q,  μ = x^k
@@ -242,6 +284,10 @@
       ivpTeX = CTeX === '0' ? genTeX.replace(' + C', '') : CTeX.startsWith('-') ? genTeX.replace('+ C', '- ' + CTeX.slice(1)) : genTeX.replace('C', CTeX);
       ivpTeX = ivpTeX.replace(R`\left(${IqTeX}\right)`, IqTeX.includes('+') || IqTeX.includes(' - ') ? R`\left(${IqTeX}\right)` : IqTeX);
       ivpEx = 'x^(' + (-k) + ')*(' + IqEx + ' + ' + Cval + ')';
+      {
+        const I1 = qk === 'pow' ? frTeX(cqOf(IqEx)) : qk === 'gauss' ? (() => { const c = Number(IqEx.match(/exp\((-?\d+)/)[1]); return R`${coefTeX(F(1, 2 * c))}e^{${c}}`; })() : qk === 'xexp' ? 'e' : R`\sin 1`;
+        cStepV = R`<p>A $x = 1$ el factor $${muTeX}$ val $1$, així que $y(1) = ${I1} + C = ${y0}$ i $C = ${CTeX}$.</p>`;
+      }
       steps = R`<p>Factor integrant: $\mu(x) = e^{\int p(x)dx} = e^{${coefTeX(F(k))}\ln x} = ${muTeX}$ (per a $x > 0$). Multiplicant, l'equació queda $\left(${muTeX}\,y\right)' = ${muTeX}\cdot ${qTeX.includes('+') ? '(' + qTeX + ')' : qTeX}$, i integrant:</p>` +
         $$(R`${muTeX}\,y = \int ${muTeX}${qTeX === '1' ? '' : R`\cdot ` + qTeX}\,dx = ${IqTeX} + C`);
       iv = [0.5, 2.2];
@@ -269,6 +315,9 @@
       const CTeX = Math.abs(P0) < 1e-12 ? String(y0 - lam) : R`${y0 - lam === 1 ? '' : y0 - lam}e^{${P0 > 0 ? fmt(P0) : '-' + fmt(-P0)}}`.replace('e^{1}', 'e');
       ivpTeX = R`y = ${lam} ${Cval < 0 ? '-' : '+'} ${CTeX.replace(/^-/, '')}\,e^{${p.mPtex}}`.replace(/\+ 1\\,e/, '+ e').replace(/- 1\\,e/, '- e');
       ivpEx = lam + ' + ' + Cval + '*exp(-(' + p.Pex + '))';
+      cStepV = Math.abs(P0) < 1e-12
+        ? R`<p>A $x = 0$ l'exponent val $0$: $y(0) = ${lam} + C = ${y0}$, així que $C = ${y0 - lam}$.</p>`
+        : R`<p>A $x = 0$: $y(0) = ${lam} + C\,${fmt(-P0) === '1' ? 'e' : 'e^{' + fmt(-P0) + '}'} = ${y0}$, així que $C = ${CTeX}$.</p>`;
       steps = R`<p>Observeu que $y = ${lam}$ és una solució particular (substituint: $0 + p(x)\cdot ${lam < 0 ? '(' + lam + ')' : lam} = ${coefTeX(F(lam))}p(x)$). L'homogènia $y' + p(x)y = 0$ dona $y_h = C\,e^{-\int p} = C\,e^{${p.mPtex}}$. També surt amb el factor integrant $\mu = ${muTeX}$:</p>` +
         $$(R`\left(${muTeX}\,y\right)' = ${lam}\,${p.tex.startsWith('-') ? '(' + p.tex + ')' : p.tex}\,${muTeX} \;\Rightarrow\; ${muTeX}\,y = ${lam}\,${muTeX} + C`);
       iv = [0.1, 1.5];
@@ -288,6 +337,7 @@
       x0 = 0; y0 = o.y0 !== undefined ? o.y0 : pick(rng, [1, 2, -1, 3]);
       Cval = y0;
       ivpTeX = R`y = \left(${r.R} ${y0 < 0 ? '-' : '+'} ${Math.abs(y0)}\right)e^{-x^{2}}`; ivpEx = '(' + r.Rex + ' + ' + y0 + ')*exp(-x^2)';
+      cStepV = R`<p>A $x = 0$: $y(0) = (0 + C)\,e^{0} = C$, així que $C = ${y0}$.</p>`;
       steps = R`<p>$p(x) = 2x$, factor integrant $\mu = e^{\int 2x\,dx} = e^{x^{2}}$. Multiplicant: $\left(e^{x^{2}}y\right)' = ${r.tex === '1' ? '1' : r.tex}$, i integrant: $e^{x^{2}}y = ${r.R} + C$.</p>`;
       iv = [0.1, 1.5];
     } else {
@@ -301,7 +351,8 @@
       genTeX = R`y = \frac{1}{x + ${c}}\left(C + ${coefTeX(half)}x^{2} + ${coefTeX(F(k * c))}x\right)`; genEx = '(C + ' + frEx(half) + '*x^2 + ' + k * c + '*x)/(x + ' + c + ')';
       x0 = 0; y0 = o.y0 !== undefined ? o.y0 : pick(rng, [10, 5, 1, 2]);
       Cval = y0 * c;
-      ivpTeX = R`y = \frac{1}{x + ${c}}\left(${Cval} + ${coefTeX(half)}x^{2} + ${coefTeX(F(k * c))}x\right)`; ivpEx = '(' + Cval + ' + ' + frEx(half) + '*x^2 + ' + k * c + '*x)/(x + ' + c + ')';
+      ivpTeX = R`y = \frac{1}{x + ${c}}\left(${Cval} + ${coefTeX(half)}x^{2} + ${coefTeX(F(k * c))}x\right)`;
+      cStepV = R`<p>A $x = 0$: $y(0) = \frac{C}{${c}} = ${y0}$, així que $C = ${Cval}$.</p>`; ivpEx = '(' + Cval + ' + ' + frEx(half) + '*x^2 + ' + k * c + '*x)/(x + ' + c + ')';
       steps = R`<p>Lineal amb $p(x) = \frac{1}{x + ${c}}$: $\mu = e^{\int\frac{dx}{x+${c}}} = e^{\ln(x+${c})} = x + ${c}$. Multiplicant: $\big((x + ${c})y\big)' = ${k}(x + ${c})$, i integrant: $(x + ${c})y = C + ${coefTeX(half)}x^{2} + ${coefTeX(F(k * c))}x$.</p>`;
       iv = [0.2, 2.5];
     }
@@ -309,15 +360,20 @@
     const pieces = [];
     const withMu = o.withMu !== undefined ? o.withMu : rng.chance(0.4);
     const genSol = R`<p>Equació lineal de primer ordre $y' + p(x)\,y = q(x)$. Fórmula: $y = \frac{1}{\mu(x)}\left(\int \mu(x)q(x)\,dx + C\right)$ amb $\mu = e^{\int p(x)dx}$.</p>` + steps + $$(genTeX);
+    const genSolV = stepsV
+      ? stepsV + $$(genTeX)
+      : R`<p>Equació lineal de primer ordre $y' + p(x)\,y = q(x)$. Multipliquem per $\mu = e^{\int p(x)dx}$: la banda esquerra es converteix en $(\mu y)'$, i només cal integrar $\mu q$. Al final, divideix <strong>també la constant</strong> per $\mu$.</p>` + steps + $$(genTeX);
+    const ivpV = R`<p>Imposem $${condTeX}$ a la solució general per trobar $C$.</p>` + cStepV + $$(ivpTeX);
     if (withMu) pieces.push({ q: R`Considereu l'equació $${eqTeX}$. Trobeu un factor integrant $\mu(x)$.`, title: 'Factor integrant', fields: [fld.fx(R`$\mu(x) =$`, muEx, iv, { upToMul: true })], sol: R`<p>$\mu(x) = e^{\int p(x)\,dx} = ${muTeX}$. (Qualsevol múltiple constant també serveix.)</p>` });
-    pieces.push({ q: withMu ? R`Trobeu-ne la solució general.` : R`Trobeu la solució general de l'equació diferencial $${eqTeX}$.`, title: 'Solució general', fields: [fld.ode('$y(x) =$', residual, 1, iv, { answer: genEx })], sol: genSol });
+    pieces.push({ q: withMu ? R`Trobeu-ne la solució general.` : R`Trobeu la solució general de l'equació diferencial $${eqTeX}$.`, title: 'Solució general', fields: [fld.ode('$y(x) =$', residual, 1, iv, { answer: genEx })], sol: genSol, solV: genSolV });
     if (o.ivp !== false) pieces.push({
       q: R`Trobeu la solució que compleix $${condTeX}$.`, title: 'Problema de valor inicial',
       fields: [fld.fx('$y(x) =$', ivpEx, iv, { test: { kind: 'ivp', residual, x0, y0 } })],
-      sol: R`<p>Imposem $${condTeX}$ a la solució general per trobar $C$:</p>` + $$(ivpTeX)
+      sol: R`<p>Imposem $${condTeX}$ a la solució general per trobar $C$:</p>` + $$(ivpTeX),
+      solV: ivpV
     });
     if (o.single) {
-      return [{ q: R`Trobeu la solució de l'equació diferencial $${eqTeX}$ que compleix $${condTeX}$.`, title: 'Lineal de primer ordre (PVI)', fields: [fld.fx('$y(x) =$', ivpEx, iv, { test: { kind: 'ivp', residual, x0, y0 } })], sol: genSol + R`<p>Imposem $${condTeX}$:</p>` + $$(ivpTeX) }];
+      return [{ q: R`Trobeu la solució de l'equació diferencial $${eqTeX}$ que compleix $${condTeX}$.`, title: 'Lineal de primer ordre (PVI)', fields: [fld.fx('$y(x) =$', ivpEx, iv, { test: { kind: 'ivp', residual, x0, y0 } })], sol: genSol + R`<p>Imposem $${condTeX}$:</p>` + $$(ivpTeX), solV: genSolV + ivpV }];
     }
     return pieces;
   }
@@ -383,7 +439,7 @@
   // Solució particular per coeficients indeterminats
   function particular(rng, ch, o) {
     const kind = o.forcing || pick(rng, ['exp', 'exp', 'poly', 'trig', 'expres']);
-    let gTeX, gEx, ypTeX, ypEx, yp0, yp1, how;
+    let gTeX, gEx, ypTeX, ypEx, yp0, yp1, how, howV;
     if (kind === 'exp' || kind === 'expres') {
       let m;
       const roots = ch.type === 'complex' ? [] : [ch.r1, ch.r2];
@@ -427,6 +483,21 @@
       ypTeX = P.tex(yp); ypEx = P.ex(yp);
       yp0 = P.evalF(yp, 0); yp1 = P.evalF(P.deriv(yp), 0);
       how = R`<p>El terme independent és un polinomi de grau ${d}${shift ? R` i $0$ és arrel del polinomi característic ($c = 0$), així que provem $y_p = x\cdot(\text{polinomi de grau } ${d})$` : R`, i com que $c \neq 0$ provem un polinomi del mateix grau`}. Substituint i igualant coeficients:</p>` + $$(R`y_p = ${ypTeX}`);
+      {
+        const nm = j => 'ABCD'[n - 1 - j];
+        const form = sumTeX(Array.from({ length: n }, (_, i) => n - 1 - i).map(j => term(1, nm(j) + (j + shift === 0 ? '' : j + shift === 1 ? 'x' : 'x^{' + (j + shift) + '}'))));
+        const inner = sumTeX(Array.from({ length: n }, (_, i) => n - 1 - i).map(j => term(1, nm(j) + (j === 0 ? '' : j === 1 ? 'x' : 'x^{' + j + '}'))));
+        const rows = [];
+        for (let r = n + shift - 1; r >= 0; r--) {
+          const cs = M[r].map(fr);
+          if (cs.every(c => c.isZero()) && fr(rhs[r]).isZero()) continue;
+          rows.push(R`${r === 0 ? R`x^{0}` : r === 1 ? 'x' : 'x^{' + r + '}'}:\ ` + sumTeX(cs.map((c, j) => term(c, nm(j)))) + ' = ' + frTeX(fr(rhs[r])));
+        }
+        howV = R`<p>El terme de la dreta és un polinomi de grau ${d}. ${shift ? R`Com que $c = 0$, $r = 0$ és arrel del polinomi característic i un polinomi del mateix grau no n'hi ha prou (el terme de grau més alt desapareixeria): multipliquem per $x$.` : R`Com que $c \neq 0$, n'hi ha prou amb un polinomi complet del mateix grau.`} Provem</p>` +
+          $$(R`y_p = ${shift ? (n === 1 ? nm(0) + 'x' : 'x(' + inner + ')') : form}`) +
+          R`<p>Calculem $y_p'$ i $y_p''$, substituïm a l'equació i igualem els coeficients de cada potència de $x$:</p>` +
+          $$(R`\begin{cases} ${rows.join(R` \\ `)} \end{cases} \;\Rightarrow\; ${a.map((v, j) => nm(j) + ' = ' + frTeX(v)).reverse().join(',\ ')}`);
+      }
     } else {
       const res = ch.type === 'complex' && ch.al === 0 && o.res !== false && (o.res === true || rng.chance(0.5));
       const w = res ? ch.be : (o.w || pick(rng, [1, 2, 3].filter(v => !(ch.type === 'complex' && ch.al === 0 && ch.be === v))));
@@ -452,7 +523,7 @@
           $$(R`\begin{cases} ${sumTeX([term(ch.c - w * w, 'A'), term(ch.b * w, 'B')])} = ${kc} \\ ${sumTeX([term(-ch.b * w, 'A'), term(ch.c - w * w, 'B')])} = ${ks} \end{cases} \;\Rightarrow\; A = ${frTeX(A)},\ B = ${frTeX(B)}`);
       }
     }
-    return { gTeX, gEx, ypTeX, ypEx, yp0, yp1, how, kind };
+    return { gTeX, gEx, ypTeX, ypEx, yp0, yp1, how, howV, kind };
   }
 
   function secondOrder(rng, o) {
@@ -476,7 +547,7 @@
     pieces.push({ q: qHom, title: homog ? 'Solució general (homogènia)' : 'Homogènia associada', fields: [fld.ode('$y_h(x) =$', resid(false), 2, iv, { answer: homEx })], sol: homSol });
     let y0, v0, C1, C2;
     if (!homog) {
-      pieces.push({ q: R`Trobeu una solució particular de $${eq}$.`, title: 'Solució particular', fields: [fld.ode('$y_p(x) =$', resid(true), 0, iv, { answer: part.ypEx })], sol: part.how + $$(R`y_p = ${part.ypTeX}`) });
+      pieces.push({ q: R`Trobeu una solució particular de $${eq}$.`, title: 'Solució particular', fields: [fld.ode('$y_p(x) =$', resid(true), 0, iv, { answer: part.ypEx })], sol: part.how + $$(R`y_p = ${part.ypTeX}`), solV: part.howV ? part.howV + $$(R`y_p = ${part.ypTeX}`) : undefined });
       pieces.push({ q: R`Doneu totes les solucions de $${eq}$.`, title: 'Solució general', fields: [fld.ode('$y(x) =$', resid(true), 2, iv, { answer: homEx + ' + ' + part.ypEx })], sol: R`<p>Solució general = homogènia + particular:</p>` + $$(R`y = ${hom} ${part.ypTeX.startsWith('-') ? '' : '+ '}${part.ypTeX}`) });
     }
     if (mode === 'ivp' || mode === 'homivp') {

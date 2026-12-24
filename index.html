@@ -71,7 +71,7 @@
             <div class="paper-line"><span class="num">1</span><div><strong>Problema d'integrals</strong><small>Fraccions simples · trig. · àrees</small></div><span class="pts">3</span></div>
             <div class="paper-line"><span class="num">2</span><div><strong>Problema d'EDO</strong><small>Separables · lineals · models</small></div><span class="pts">3</span></div>
             <div class="paper-foot">
-              <span class="tag">correcció automàtica</span><span class="tag">solucions pas a pas</span><span class="tag">2 formats</span>
+              <span class="tag">correcció automàtica</span><span class="tag">solucions pas a pas</span><span class="tag">3 formats</span>
             </div>
           </div>
           <div class="float-chip chip-a">∫ u dv = uv − ∫ v du</div>
@@ -85,7 +85,7 @@
           <div class="eyebrow">El patró</div>
           <h2>Sempre cau el mateix, amb funcions diferents</h2>
         </div>
-        <p>Hem analitzat els parcials de 2018, 2021, 2023, 2024 (i la recuperació), 2025 i 2026. Fins al 2024 eren 3 exercicis de desenvolupament; des del 2025/26 hi ha un test de 5 preguntes i 2 problemes. El simulador fa tots dos formats.</p>
+        <p>Hem analitzat els parcials de 2018, 2021, 2023, 2024 (i la recuperació), 2025 i 2026 (les dues versions i la recuperació). Fins al 2024 eren 3 exercicis de desenvolupament; des del 2025/26 hi ha un test de 5 preguntes i 2 problemes. El simulador fa tots dos formats.</p>
       </div>
 
       <div class="pattern-grid">
@@ -93,7 +93,7 @@
           <div class="pattern-top"><span class="tag blue">Integrals</span><span class="pattern-icon">∫</span></div>
           <h3>Càlcul de primitives</h3>
           <ul>
-            <li><strong>Fraccions simples</strong>: ha sortit <strong>tots</strong> els anys.</li>
+            <li><strong>Fraccions simples</strong>: ha sortit a <strong>tots</strong> els parcials amb problemes.</li>
             <li>Teorema fonamental: $H'(x)$ amb límits variables.</li>
             <li>Canvi de variable, per parts i potències de $\sin$ i $\cos$.</li>
           </ul>
@@ -249,7 +249,7 @@
         <li>Àrea $= \int|f-g|$; volum discos $\pi\int f^2$; capes $2\pi\int x f$.</li>
         <li>Lineal: $\mu = e^{\int p}$; $y = \frac1\mu\left(\int\mu q + C\right)$.</li>
         <li>$r_1 \ne r_2$: $C_1e^{r_1x}+C_2e^{r_2x}$; doble: $(C_1+C_2x)e^{rx}$; $\alpha\pm\beta i$: $e^{\alpha x}(C_1\cos\beta x+C_2\sin\beta x)$.</li>
-        <li>$y_p$ per a $ke^{mx}$: $A = \frac{k}{p(m)}$; si $p(m)=0$, multiplica per $x$.</li>
+        <li>$y_p$ per a $ke^{mx}$: $A = \frac{k}{p(m)}$; si $p(m)=0$ (ressonància), $y_p = \frac{k}{p'(m)}xe^{mx}$.</li>
         <li>$P' = kP \Rightarrow P = P_0e^{kt}$; $T' = -k(T-T_a) \Rightarrow T = T_a + (T_0-T_a)e^{-kt}$.</li>
       </ol>
 
@@ -259,7 +259,7 @@
         <div><span class="time">Dia 2</span><div><strong>Àrees i volums.</strong> <a href="#teoria/arees" data-view-link="teoria" data-theory="arees">Teoria</a> i el <a href="#generador/integrals" data-view-link="generador" data-topic="integrals" data-mode="arees">Generador → Àrees</a>. Fes els guiats del <a href="#dossier/integrals" data-view-link="dossier" data-topic="integrals">seminari 4</a>.</div></div>
         <div><span class="time">Dia 3</span><div><strong>EDO de primer ordre.</strong> Separables, lineals i models al <a href="#generador/edos" data-view-link="generador" data-topic="edos">Generador → EDO</a>, i els guiats de la <a href="#dossier/edos" data-view-link="dossier" data-topic="edos">setmana 12</a>.</div></div>
         <div><span class="time">Dia 4</span><div><strong>Segon ordre.</strong> Els tres casos, coeficients indeterminats amb ressonància i PVI.</div></div>
-        <div><span class="time">Dia 5</span><div><strong>Exàmens reals</strong> de 2024, 2025 i 2026 a <a href="#anteriors" data-view-link="anteriors">Exàmens reals</a>, cronometrant-te, i tests al <a href="#generador/test" data-view-link="generador" data-topic="test">Generador → Test</a>.</div></div>
+        <div><span class="time">Dia 5</span><div><strong>Exàmens reals</strong> de 2024, 2025 i 2026 (inclosa la v2 i la recuperació) a <a href="#anteriors" data-view-link="anteriors">Exàmens reals</a>, cronometrant-te, i tests al <a href="#generador/test" data-view-link="generador" data-topic="test">Generador → Test</a>. Acaba amb el mode <em>★ Novetats 2025/26</em>, que recull el que només ha sortit als oficials més recents.</div></div>
         <div><span class="time">Dia 6</span><div><strong>Dos parcials complets</strong> al <a href="#examen" data-view-link="examen">simulador</a>. Repassa només el que has fallat.</div></div>
       </div>
       <div class="tip wide"><strong>Última cosa:</strong> comprova cada primitiva derivant-la i cada solució d'EDO substituint-la. Són 30 segons que salven punts. Mira també l'<a href="#teoria/estrategia" data-view-link="teoria" data-theory="estrategia">estratègia d'examen</a>.</div>
@@ -476,6 +476,7 @@
             <div class="formula"><span class="formula-title">Arctangent</span>$\int \frac{dx}{x^2+a^2} = \frac1a\arctan\frac xa + C$</div>
             <div class="formula"><span class="formula-title">Arcsinus</span>$\int \frac{dx}{\sqrt{a^2-x^2}} = \arcsin\frac xa + C$</div>
             <div class="formula"><span class="formula-title">Arrel</span>$\int \frac{f'}{\sqrt f}dx = 2\sqrt f + C$</div>
+            <div class="formula"><span class="formula-title">Logaritme sol</span>$\int \ln x\,dx = x\ln x - x + C$</div>
           </div>
         </section>
         <section class="formula-section">
@@ -484,6 +485,7 @@
             <div class="formula"><span class="formula-title">TFC (Leibniz)</span>$\frac{d}{dx}\int_{u(x)}^{v(x)} f = f(v)v' - f(u)u'$</div>
             <div class="formula"><span class="formula-title">Barrow</span>$\int_a^b f = F(b) - F(a)$</div>
             <div class="formula"><span class="formula-title">Per parts</span>$\int u\,dv = uv - \int v\,du$</div>
+            <div class="formula"><span class="formula-title">Polinomi × exp.</span>$\int p(x)e^{ax}dx = e^{ax}\left(\frac{p}{a} - \frac{p'}{a^2} + \frac{p''}{a^3} - \cdots\right)$</div>
             <div class="formula"><span class="formula-title">Canvi</span>$\int f(g(x))g'(x)dx = \int f(u)du$</div>
             <div class="formula"><span class="formula-title">Angle doble</span>$\sin^2x = \frac{1-\cos2x}{2}$, $\cos^2x = \frac{1+\cos2x}{2}$</div>
             <div class="formula"><span class="formula-title">Potència senar</span>$\sin^{2k+1}x$: $t = \cos x$; $\cos^{2k+1}x$: $t = \sin x$</div>
@@ -498,6 +500,7 @@
             <div class="formula"><span class="formula-title">Discos (OX)</span>$V = \pi\int_a^b f(x)^2dx$</div>
             <div class="formula"><span class="formula-title">Volanderes (OX)</span>$V = \pi\int_a^b (f^2 - g^2)\,dx$</div>
             <div class="formula"><span class="formula-title">Capes (eix vertical)</span>$V = 2\pi\int_a^b x f(x)\,dx$</div>
+            <div class="formula"><span class="formula-title">Capes entre corbes</span>$V = 2\pi\int_a^b x\,(f - g)\,dx$</div>
           </div>
         </section>
         <section class="formula-section">
@@ -510,7 +513,9 @@
             <div class="formula"><span class="formula-title">Exponencial</span>$P' = kP \Rightarrow P = P_0e^{kt}$</div>
             <div class="formula"><span class="formula-title">Newton</span>$T = T_a + (T_0 - T_a)e^{-kt}$</div>
             <div class="formula"><span class="formula-title">Mida màxima</span>$y' = k(M - y) \Rightarrow y = M - Ae^{-kt}$</div>
-            <div class="formula"><span class="formula-title">Logístic</span>$P = \frac{K}{1 + Ae^{-rt}}$</div>
+            <div class="formula"><span class="formula-title">Logístic</span>$P' = rP\left(1 - \frac PK\right) \Rightarrow P = \frac{K}{1 + Ae^{-rt}}$, $A = \frac{K - P_0}{P_0}$</div>
+            <div class="formula"><span class="formula-title">Equilibri</span>$y' = f(y)$: les solucions constants són els zeros de $f$</div>
+            <div class="formula"><span class="formula-title">Variació de constants</span>$y = C(x)\,y_h(x)$ amb $C'(x) = \frac{q(x)}{y_h(x)}$</div>
           </div>
         </section>
         <section class="formula-section">
@@ -521,9 +526,10 @@
             <div class="formula"><span class="formula-title">Doble $r$</span>$(C_1 + C_2x)e^{rx}$</div>
             <div class="formula"><span class="formula-title">$\alpha \pm \beta i$</span>$e^{\alpha x}(C_1\cos\beta x + C_2\sin\beta x)$</div>
             <div class="formula"><span class="formula-title">$g = ke^{mx}$</span>$y_p = Ae^{mx}$, $A = \frac{k}{p(m)}$</div>
-            <div class="formula"><span class="formula-title">$g$ polinomi</span>$y_p$ = polinomi complet del mateix grau</div>
+            <div class="formula"><span class="formula-title">$g$ polinomi</span>$y_p$ = polinomi complet del mateix grau (si $c = 0$, multiplica'l per $x$)</div>
             <div class="formula"><span class="formula-title">$g = \cos\omega x$</span>$y_p = A\cos\omega x + B\sin\omega x$</div>
             <div class="formula"><span class="formula-title">Ressonància</span>proposta ja és solució ⇒ $\times x$ (doble: $\times x^2$)</div>
+            <div class="formula"><span class="formula-title">Drecera ressonància</span>$m$ arrel simple: $y_p = \frac{k}{p'(m)}xe^{mx}$; doble: $\frac k2x^2e^{mx}$</div>
           </div>
         </section>
       </div>
